@@ -1,0 +1,97 @@
+//@version=6
+indicator("Range Phantom Capture", overlay = true)
+
+// This indicator exports what Pine actually receives. It does not construct
+// phantoms, infer phantom status from volume, or modify any chart OHLC values.
+captureTag = input.string("sample-01", "Pair label (same for OFF and ON)")
+phantomSetting = input.string("OFF", "Chart Phantom bars setting (record manually)", options = ["OFF", "ON"])
+requestedRows = input.int(2000, "Maximum rows to export", minval = 1, maxval = 4000)
+cutoffTime = input.time(timestamp("10 Nov 2026 00:00 +0000"), "Shared end time (bar OPEN at or before this instant)")
+useStartTime = input.bool(false, "Restrict to a shared start time")
+startTime = input.time(timestamp("01 Nov 2026 00:00 +0000"), "Shared start time (used only when enabled)")
+
+jsonEscape(string value) =>
+    escaped = str.replace_all(value, "\\", "\\\\")
+    escaped := str.replace_all(escaped, "\"", "\\\"")
+    escaped := str.replace_all(escaped, "\n", "\\n")
+    escaped := str.replace_all(escaped, "\t", "\\t")
+    // Pine does not recognize a carriage-return escape. Replacing it would
+    // replace the literal letter r and corrupt the encoded native symbol.
+    escaped
+
+jsonInt(int value) =>
+    na(value) ? "null" : str.tostring(value)
+
+jsonFloat(float value) =>
+    na(value) ? "null" : str.tostring(value, "#.################")
+
+jsonBool(bool value) =>
+    value ? "true" : "false"
+
+// A ring buffer retains separate bars even when every time or OHLC is equal.
+var array<string> rowFields = array.new_string()
+var array<int> openTimes = array.new_int()
+var int nextSlot = 0
+var int eligibleRows = 0
+var bool emitted = false
+nativePhantomSetting = str.contains(syminfo.tickerid, "\"phantomBars\":true") ? "ON" : str.contains(syminfo.tickerid, "\"phantomBars\":false") ? "OFF" : "UNKNOWN"
+
+bool eligible = barstate.ishistory and barstate.isconfirmed and time <= cutoffTime and (not useStartTime or time >= startTime)
+if eligible
+    fields = "\"bar_index\":" + jsonInt(bar_index)
+    fields += ",\"detected_phantom_setting\":\"" + nativePhantomSetting + "\""
+    fields += ",\"time_ms\":" + jsonInt(time) + ",\"time_close_ms\":" + jsonInt(time_close)
+    fields += ",\"ohlc\":[" + jsonFloat(open) + "," + jsonFloat(high) + "," + jsonFloat(low) + "," + jsonFloat(close) + "]"
+    fields += ",\"volume\":" + jsonFloat(volume)
+    fields += ",\"previous_time_ms\":" + jsonInt(time[1]) + ",\"previous_close\":" + jsonFloat(close[1])
+    fields += ",\"gap_from_previous_close\":" + jsonFloat(open - close[1])
+    fields += ",\"range_width\":" + jsonFloat(high - low)
+    fields += ",\"confirmed\":" + jsonBool(barstate.isconfirmed) + ",\"historical\":" + jsonBool(barstate.ishistory)
+    fields += ",\"is_phantom\":null"
+    if array.size(rowFields) < requestedRows
+        array.push(rowFields, fields)
+        array.push(openTimes, time)
+    else
+        array.set(rowFields, nextSlot, fields)
+        array.set(openTimes, nextSlot, time)
+        nextSlot := (nextSlot + 1) % requestedRows
+    eligibleRows += 1
+
+// Export once on the last confirmed historical bar. No live/projection bar is
+// logged and no moving right-edge cutoff is silently inferred from timenow.
+if barstate.islastconfirmedhistory and not emitted
+    emitted := true
+    storedRows = array.size(rowFields)
+    firstSlot = eligibleRows > requestedRows ? nextSlot : 0
+    int firstTime = storedRows > 0 ? array.get(openTimes, firstSlot) : na
+    int lastTime = storedRows > 0 ? array.get(openTimes, (firstSlot + storedRows - 1) % storedRows) : na
+    bool truncated = eligibleRows > requestedRows
+    detectedSetting = nativePhantomSetting
+    meta = "{\"schema\":1,\"build\":\"range-phantom-capture-2\",\"kind\":\"META\""
+    meta += ",\"pair\":\"" + jsonEscape(captureTag) + "\",\"declared_phantom_setting\":\"" + phantomSetting + "\""
+    meta += ",\"detected_phantom_setting\":\"" + detectedSetting + "\""
+    meta += ",\"symbol\":\"" + jsonEscape(syminfo.tickerid) + "\",\"timeframe\":\"" + jsonEscape(timeframe.period) + "\""
+    meta += ",\"exchange_timezone\":\"" + jsonEscape(syminfo.timezone) + "\""
+    meta += ",\"mintick\":" + jsonFloat(syminfo.mintick)
+    meta += ",\"minmove\":" + jsonInt(syminfo.minmove) + ",\"pricescale\":" + jsonInt(syminfo.pricescale)
+    meta += ",\"is_range_chart\":" + jsonBool(chart.is_range)
+    meta += ",\"requested_rows\":" + jsonInt(requestedRows) + ",\"eligible_loaded_rows\":" + jsonInt(eligibleRows)
+    meta += ",\"emitted_rows\":" + jsonInt(storedRows) + ",\"oldest_rows_truncated\":" + jsonBool(truncated)
+    meta += ",\"cutoff_open_time_ms\":" + jsonInt(cutoffTime) + ",\"start_filter_enabled\":" + jsonBool(useStartTime)
+    meta += ",\"start_filter_time_ms\":" + jsonInt(startTime)
+    meta += ",\"first_open_time_ms\":" + jsonInt(firstTime) + ",\"last_open_time_ms\":" + jsonInt(lastTime)
+    meta += ",\"exported_at_ms\":" + jsonInt(timenow) + ",\"export_bar_index\":" + jsonInt(bar_index)
+    meta += ",\"native_phantom_flag_available\":false}"
+    log.info("{0}", "RANGE_CAPTURE|" + meta)
+    if storedRows > 0
+        for seq = 0 to storedRows - 1
+            slot = (firstSlot + seq) % storedRows
+            row = "{\"schema\":1,\"kind\":\"BAR\",\"seq\":" + jsonInt(seq)
+            row += ",\"pair\":\"" + jsonEscape(captureTag) + "\",\"declared_phantom_setting\":\"" + phantomSetting + "\","
+            row += array.get(rowFields, slot) + "}"
+            log.info("{0}", "RANGE_CAPTURE|" + row)
+    summary = "{\"schema\":1,\"kind\":\"END\",\"pair\":\"" + jsonEscape(captureTag) + "\",\"declared_phantom_setting\":\"" + phantomSetting + "\""
+    summary += ",\"emitted_rows\":" + jsonInt(storedRows) + ",\"first_open_time_ms\":" + jsonInt(firstTime) + ",\"last_open_time_ms\":" + jsonInt(lastTime) + "}"
+    log.info("{0}", "RANGE_CAPTURE|" + summary)
+
+plot(float(na), title = "Capture only", display = display.none)

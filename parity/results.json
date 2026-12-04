@@ -1,0 +1,2060 @@
+{
+  "cases": 60,
+  "passed": 60,
+  "bars": 152500,
+  "pinets_version": "0.13.1",
+  "results": [
+    {
+      "case": "range2026-w00-node-0",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 2200,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "5ac24144acae2c726befee4b3d2ee25cf20c65351d3fc44381cce347466d7d42",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 9,
+      "final_down": 3,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w00-node-1",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 350,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "e0ef3999de20025503288c7c47339b7ae3d146713ecee103e3f22117ba59f8fb",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 9,
+      "final_down": 12,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w00-node-2",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 700,
+        "end_time": 1771600052000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "3f5b138f85144102e6383b30e4275bce5c18791e4ca20bfde8c42d71c2ff9fbc",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 4,
+      "final_down": 12,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w00-node-3",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 1500,
+        "end_time": 1771599934001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "323799db39cea01cbd3aa36eff3f6c22c2152358b77ad7cfe17ff7f6885dd64f",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 3,
+      "final_down": 8,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w00-complex-0",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 8,
+      "final_down": 3,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w00-complex-1",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 2200,
+        "free_risk": 100
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "5e411681ac6d2fdf047edbd524d0da793a5d909f8c10ad09b799a1f926ced414",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 8,
+      "final_down": 3,
+      "final_positions": 412,
+      "final_counts": [
+        247,
+        164,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w00-complex-2",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 1200,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "9ed13e215dcf7861671ca8f483883f88c10d30d49a388ddc626aa44c1633362e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 12,
+      "final_positions": 9,
+      "final_counts": [
+        3,
+        6,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w00-complex-3",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 8,
+      "final_down": 3,
+      "final_positions": 58,
+      "final_counts": [
+        31,
+        27,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w00-complex-4",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 8,
+      "final_down": 3,
+      "final_positions": 104,
+      "final_counts": [
+        60,
+        43,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w00-complex-5",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "a779cdfa1c3661ff02ddf2924687bc74befb99961826e8f5b500f785b6a62cd6",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 8,
+      "final_down": 3,
+      "final_positions": 94,
+      "final_counts": [
+        53,
+        41,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-node-0",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 2200,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "415e96a7f959c2d76c4c1559b93da82dc1cb0452ef1bc6816aa513917fa22ef2",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 11,
+      "final_down": 9,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w07-node-1",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 350,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "e5ea2a24eae2c0d76735b56468276a395beff9027e6e1868cca37c036e13b8b2",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 6,
+      "final_down": 4,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w07-node-2",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 700,
+        "end_time": 1782799365000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "de0abb6ec075f77be4718ff1d2f7c1427b7e455625c94d923483acd1cefe9174",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 10,
+      "final_down": 1,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w07-node-3",
+      "mode": "node",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 1500,
+        "end_time": 1782797847001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "01afc31a9f95016b00089ea9cbb9edca28039aba608e4085b7d56fbfa5ebb16f",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 8,
+      "final_down": 6,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "range2026-w07-complex-0",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 11,
+      "final_down": 8,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-complex-1",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 2200,
+        "free_risk": 100
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "5e411681ac6d2fdf047edbd524d0da793a5d909f8c10ad09b799a1f926ced414",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 11,
+      "final_down": 8,
+      "final_positions": 501,
+      "final_counts": [
+        272,
+        225,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-complex-2",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 1200,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "9ed13e215dcf7861671ca8f483883f88c10d30d49a388ddc626aa44c1633362e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 13,
+      "final_down": 1,
+      "final_positions": 13,
+      "final_counts": [
+        6,
+        7,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-complex-3",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 11,
+      "final_down": 8,
+      "final_positions": 90,
+      "final_counts": [
+        41,
+        45,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-complex-4",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 11,
+      "final_down": 8,
+      "final_positions": 74,
+      "final_counts": [
+        45,
+        29,
+        0
+      ]
+    },
+    {
+      "case": "range2026-w07-complex-5",
+      "mode": "complex",
+      "timeframe": "100R",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "0c32370e900144aef40e0f93b8ff7e94b2186d0e149a274f1e8d5f68babb507c",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 11,
+      "final_down": 8,
+      "final_positions": 59,
+      "final_counts": [
+        31,
+        28,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-node-0",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 2200,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "ed4d624e63dbd4bd70b78fb620ebea4c406ab38d9c44cd8dcbaed9856cc269c2",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 10,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2024-w00-node-1",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 350,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "dda3ce405526f2ee0e9946a39baed387f201cc752f110fdd71c5c616465656b6",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 6,
+      "final_down": 0,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2024-w00-node-2",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 700,
+        "end_time": 1704335340000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "db94e18643918f96c320580ad909963f8411865202640efbe9353260ed23be6a",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 9,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2024-w00-node-3",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 1500,
+        "end_time": 1704330060001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "3d1182e207401ce0ab7e2fd8279119cbb4ac10356285ebf670ce74daebfd9836",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 10,
+      "final_down": 5,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-0",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-1",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 2200,
+        "free_risk": 100
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "5e411681ac6d2fdf047edbd524d0da793a5d909f8c10ad09b799a1f926ced414",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 491,
+      "final_counts": [
+        243,
+        248,
+        2
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-2",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 1200,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "9ed13e215dcf7861671ca8f483883f88c10d30d49a388ddc626aa44c1633362e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 6,
+      "final_down": 18,
+      "final_positions": 7,
+      "final_counts": [
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-3",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 108,
+      "final_counts": [
+        44,
+        64,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-4",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 2,
+      "final_counts": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2024-w00-complex-5",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "3c31a775ce96abfde9aebee9170968cddc3c1893f40cd9eccb689330ef591d0a",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 70,
+      "final_counts": [
+        38,
+        33,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-node-0",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 2200,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "b769f1b243753e51b8d1e0c957e4a06d0e12003c27ef8be9e3f968c649b8a47b",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 8,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2025-w02-node-1",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 350,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "efc23b2cf6ff45cae445a76053f1d532aa248b00dbc40c664e6a02c24f13b797",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 4,
+      "final_down": 1,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2025-w02-node-2",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 700,
+        "end_time": 1756822140000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "6c47612befce9a9cdfa01bd6a43f789aa7be32c2ccfbdd5abc2c88cd2780576a",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 5,
+      "final_down": 0,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2025-w02-node-3",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 1500,
+        "end_time": 1756816860001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "6cffc294d9de78b9fd1b8714b903c5a00647bcc57eb0a77dced0836f34274367",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 3,
+      "final_down": 6,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-0",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-1",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 2200,
+        "free_risk": 100
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "5e411681ac6d2fdf047edbd524d0da793a5d909f8c10ad09b799a1f926ced414",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 2,
+      "final_positions": 429,
+      "final_counts": [
+        241,
+        185,
+        3
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-2",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 1200,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "9ed13e215dcf7861671ca8f483883f88c10d30d49a388ddc626aa44c1633362e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 3,
+      "final_positions": 7,
+      "final_counts": [
+        4,
+        3,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-3",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 2,
+      "final_positions": 88,
+      "final_counts": [
+        27,
+        61,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-4",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "m1blackbull2025-w02-complex-5",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "afe57c10029fb1c6adff220a487ea4c44ae17760e40ccba91586c8288b81a929",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 7,
+      "final_down": 2,
+      "final_positions": 137,
+      "final_counts": [
+        67,
+        70,
+        0
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-node-0",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 2200,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "94bd2fcb8b6e2d9505d439d36c575777f4d476f914cef34222aeb8f5fc294ab7",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1mixed2026-w07-node-1",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 350,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "a5410c840e904f1f9ac0f1444524469897a5bc1af3159c4a3b3e4c975185062a",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 4,
+      "final_down": 3,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1mixed2026-w07-node-2",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 700,
+        "end_time": 1784170680000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "017098b77bf1cb521757f729d63d75909f8206dba719da7da5d4f128a935ea34",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 2,
+      "final_down": 5,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1mixed2026-w07-node-3",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "start_point": 1500,
+        "end_time": 1784165400001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "593ee96723f645a6858e2e6716c8882e7f1c2b554d1eb3875417e3394f92e3ad",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 5,
+      "final_down": 2,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "m1mixed2026-w07-complex-0",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-complex-1",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 2200,
+        "free_risk": 100
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "5e411681ac6d2fdf047edbd524d0da793a5d909f8c10ad09b799a1f926ced414",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 413,
+      "final_counts": [
+        219,
+        192,
+        2
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-complex-2",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 1200,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "9ed13e215dcf7861671ca8f483883f88c10d30d49a388ddc626aa44c1633362e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 3,
+      "final_down": 7,
+      "final_positions": 11,
+      "final_counts": [
+        6,
+        5,
+        0
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-complex-3",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 90,
+      "final_counts": [
+        48,
+        43,
+        1
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-complex-4",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 1,
+      "final_counts": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "case": "m1mixed2026-w07-complex-5",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 3000,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "0da9e66f539f14b3472208e1f390dc1fc6ec1ec4ffa3b8914108b2963894c2f6",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 5,
+      "final_down": 5,
+      "final_positions": 133,
+      "final_counts": [
+        63,
+        69,
+        0
+      ]
+    },
+    {
+      "case": "synthetic-node-0",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "start_point": 250,
+        "end_time": null,
+        "symmetry": true,
+        "logarithmic": true
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "5f5241c7fcc5559bdce17ccfa5fe1868a67c3fb4e49a0a04074d5754c6139a3a",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 2,
+      "final_down": 6,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "synthetic-node-1",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "start_point": 250,
+        "end_time": null,
+        "symmetry": false,
+        "logarithmic": false
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "ad5a9a3cac4b91b19362e57d69be80da6af687ecfe47730ea47c5e8637ac85c9",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 2,
+      "final_down": 6,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "synthetic-node-2",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "start_point": 250,
+        "end_time": 1767238680000,
+        "symmetry": false,
+        "logarithmic": true
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "1d0d967dbca95199070c33aa9fba39cef49a2a41ca565ff2e9e8481fd3a33fdf",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 0,
+      "final_down": 5,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "synthetic-node-3",
+      "mode": "node",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "start_point": 250,
+        "end_time": 1767233400001,
+        "symmetry": true,
+        "logarithmic": false
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "86360ff105537238325ce8235c2db825164b3bb6449eb755504fc3e6138095d9",
+      "library_sha256": "fb9592cf7ebafa248da856c683785e65b909ab321976e5b7799f178d8942816c",
+      "final_up": 5,
+      "final_down": 3,
+      "final_positions": 0,
+      "final_counts": null
+    },
+    {
+      "case": "synthetic-complex-0",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {},
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "aa7142f033b3b2fcd5f4573f7419b1e167ec0ead3a2788ac8edf7c9bee0a7f91",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 2,
+      "final_down": 8,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "synthetic-complex-1",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8888,
+        "start_point": 250,
+        "free_risk": 100
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "7276218377574810d8bb5711b27272a4df2ab1e10ae0aff0f301e4f8b31f4553",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 2,
+      "final_down": 8,
+      "final_positions": 51,
+      "final_counts": [
+        24,
+        25,
+        1
+      ]
+    },
+    {
+      "case": "synthetic-complex-2",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          4,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 1211,
+        "start_point": 250,
+        "end_point": 18,
+        "symmetry": false,
+        "correction_percent": [
+          50,
+          50,
+          86,
+          50,
+          50,
+          50,
+          50
+        ],
+        "risk": 1
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "f588a5f319212664f49e5bdcfcfcb41476cd97ebc4be747be92515c3dcf0678d",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 0,
+      "final_down": 6,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "synthetic-complex-3",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 888,
+        "buy": false,
+        "advanced": true,
+        "advanced_rules": "1<3:10",
+        "reward": 1.5
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "99a7824593028ca346462bd90ec9efa12d90dd78a735009eb93063fb94754092",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 2,
+      "final_down": 8,
+      "final_positions": 9,
+      "final_counts": [
+        4,
+        5,
+        0
+      ]
+    },
+    {
+      "case": "synthetic-complex-4",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": false,
+        "ratio_last": false,
+        "symmetry_filter": false,
+        "sharp": true,
+        "max_span_enabled": true,
+        "pattern": 88,
+        "sell": false,
+        "max_span": 15
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "0a8c44cb2c4055b80a0b9956753080194361eca2da09b468d2574e8bb6d8fc1c",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 2,
+      "final_down": 8,
+      "final_positions": 0,
+      "final_counts": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "case": "synthetic-complex-5",
+      "mode": "complex",
+      "timeframe": "1",
+      "bars": 250,
+      "differences": {},
+      "settings": {
+        "correction_enabled": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "min_candles": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ratio_before": true,
+        "ratio_last": true,
+        "symmetry_filter": false,
+        "sharp": false,
+        "max_span_enabled": false,
+        "pattern": 8,
+        "ratio_before_percent": 20,
+        "ratio_last_percent": 10
+      },
+      "candles_sha256": "8f0d47055a2339a8c882668fbbb199f83a0b8224578dbff1faa5c8d8291f459e",
+      "pine_sha256": "246ed5a3171f55727068deeaf22e3d897d7901388c74b4e3b4ce49b32b0fdb3e",
+      "library_sha256": "afaf152f7968fa0be8c719625ccb6c5ea63f230de769ad2ce745c6bd1a1cdf1d",
+      "final_up": 2,
+      "final_down": 8,
+      "final_positions": 2,
+      "final_counts": [
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}

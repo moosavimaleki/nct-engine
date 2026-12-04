@@ -1,0 +1,12 @@
+
+goPositions() =>
+    out = "["
+    if array.size(allPositions.positions) > 0
+        for ii = 0 to array.size(allPositions.positions) - 1
+            p = allPositions.positions.get(ii)
+            out += (ii > 0 ? "," : "") + "[" + (p.typeOrder == "buy" ? "1" : "-1") + "," + goNumber(p.highNode) + "," + goNumber(p.lowCorrectionNode) + "," + goNumber(p.amountCorrectionNode) + "," + goBool(p.swClosePosition) + "," + goBool(p.isFreeRisk) + "]"
+    out + "]"
+if barstate.isconfirmed
+    prefix = "GO_NCT_TRACE|{\"index\":" + str.tostring(bar_index) + ",\"up\":" + goNodes(cNode.nodesUp) + ",\"down\":" + goNodes(cNode.nodesDown)
+    stats = "[" + str.tostring(backTest.countTP) + "," + str.tostring(backTest.countSL) + "," + str.tostring(backTest.countFR) + "]"
+    log.info(prefix + ",\"positions\":" + goPositions() + ",\"counts\":" + stats + ",\"profit\":" + goNumber(backTest.profit) + "}")

@@ -1,0 +1,3 @@
+
+if barstate.isconfirmed
+    log.info("GO_NCT_TRACE|{\"index\":" + str.tostring(bar_index) + ",\"up\":" + goNodes(Node.nodesUp) + ",\"down\":" + goNodes(Node.nodesDown) + "}")

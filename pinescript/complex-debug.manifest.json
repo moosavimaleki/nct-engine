@@ -1,0 +1,9 @@
+{
+  "source_sha256": "b73d206a6809899c73084e1f93d51e98090b96a8325148c17b903fde1f9314f1",
+  "source_variant": "legacy-last-node",
+  "screenshot_defaults": true,
+  "entry_hooks": 2,
+  "exit_hooks": 6,
+  "trading_statements_unchanged_after_removing_logs": true,
+  "library": "aliarjxzbnm/nLib_Range_ex_2_developer/10"
+}

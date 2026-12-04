@@ -1,0 +1,13 @@
+
+// Diagnostics only. Records all confirmed bars for Go parity.
+goNumber(float v) =>
+    na(v) ? "null" : str.tostring(v, "0.##########")
+goBool(bool v) =>
+    v ? "true" : "false"
+goNodes(array<nLib.Node> ns) =>
+    out = "["
+    if array.size(ns) > 0
+        for ii = 0 to array.size(ns) - 1
+            n = ns.get(ii)
+            out += (ii > 0 ? "," : "") + "[" + str.tostring(n.numberNode) + "," + str.tostring(n.indexPreNode) + "," + str.tostring(n.indexNode) + "," + str.tostring(n.indexCorrection) + "," + goNumber(n.lowPreNode) + "," + goNumber(n.highNode) + "," + goNumber(n.lowCorrection) + "," + goNumber(n.amountCorrection) + "]"
+    out + "]"

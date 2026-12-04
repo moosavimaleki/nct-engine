@@ -1,0 +1,181 @@
+//@version=6
+indicator("NCT v3.2.0.Enjoy-Trainer", overlay=true, max_bars_back=4999, max_labels_count=500, max_boxes_count=500, max_lines_count=500)
+import aliarjxzbnm/Lib_NCT/1 as nLib
+
+// ─────────────────────────────────────────────
+var GRP2 = " "
+startPoint = input.int(2200, ' نود شماری چه تعداد کندل', minval=1, maxval=5000, inline="12", group=GRP2, tooltip="0 - 5000")
+
+endTime = input.time(timestamp("20 Jan 2021"), "نقطه پایانی (روی چارت انتخاب کن)", confirm=true)
+
+var GRP1 = "  "
+swCalcSimetry   = input.bool(true,'مرتبط کردن 12 ها با سیمتری' ,group=GRP1, inline="11", tooltip="Calc Nodes with Simetry")
+swCalcLogarithm = input.bool(true,'محاسبه براساس لگاریتم'      ,group=GRP1, inline="11", tooltip="Calc Logarithm")
+
+var GRP3 = "   "
+c1 = input.color(defval=color.white  ,inline="13", group=GRP3)
+c2 = input.color(defval=color.yellow ,inline="13", group=GRP3)
+c3 = input.color(defval=color.aqua   ,inline="13", group=GRP3)
+c4 = input.color(defval=color.lime   ,inline="13", group=GRP3)
+text_node_size = input.string(defval='Normal', title='Size', group=GRP3, inline='13', options=['Auto','Huge','Large','Normal','Small','Tiny'])
+c5 = input.color(defval=color.orange ,inline="14", group=GRP3)
+c6 = input.color(defval=color.fuchsia,inline="14", group=GRP3)
+c7 = input.color(defval=color.blue   ,inline="14", group=GRP3)
+c8 = input.color(defval=color.red    ,inline="14", group=GRP3)
+
+var GRP4 = "    "
+swPrintNodeJson = input.bool(true, "چاپ JSON نودها در Pine Logs", group=GRP4, tooltip="اگر فعال باشد، روی کندل آخر داده نودها به صورت JSONL در Pine Logs چاپ می‌شود.")
+maxNodesPerSide = input.int(500, "حداکثر نود هر جهت", minval=1, maxval=5000, group=GRP4, tooltip="برای جلوگیری از لاگ خیلی سنگین، از هر جهت فقط آخرین N نود چاپ می‌شود.")
+logOnEveryLastBarUpdate = input.bool(false, "لاگ در هر آپدیت کندل آخر", group=GRP4, tooltip="اگر خاموش باشد فقط وقتی snapshot تغییر کند لاگ چاپ می‌شود.")
+showLoggerStatusLabel = input.bool(true, "نمایش وضعیت لاگر روی چارت", group=GRP4, tooltip="برای اطمینان از اجرای لاگر، وضعیت ON/OFF و تعداد نودها روی چارت نمایش داده می‌شود.")
+
+// ─────────────────────────────────────────────
+var int endBarIndex = na
+var int prevEndTime = na
+
+if prevEndTime != endTime
+    endBarIndex := na
+    prevEndTime := endTime
+
+if na(endBarIndex) and time >= endTime
+    endBarIndex := bar_index
+
+int endPointInteractive = na(endBarIndex) ? 0 : math.max(last_bar_index - endBarIndex, 0)
+
+// ─────────────────────────────────────────────
+var settings = nLib.Settings.new(
+     startPoint,
+     0,
+     swCalcSimetry,
+     swCalcLogarithm,
+     text_node_size,
+     c1,c2,c3,c4,
+     c5,c6,c7,c8,
+     true
+)
+
+var Node = nLib.newInstance(settings)
+
+settings.endPoint := endPointInteractive
+
+Node.update()
+
+var array<int> gBarTimesMs = array.new_int()
+if barstate.isfirst
+    array.clear(gBarTimesMs)
+if array.size(gBarTimesMs) <= bar_index
+    array.push(gBarTimesMs, int(time))
+else
+    array.set(gBarTimesMs, bar_index, int(time))
+
+f_time_ms_by_abs_index(int absIndex) =>
+    int t = -1
+    if absIndex >= 0 and absIndex < array.size(gBarTimesMs)
+        t := array.get(gBarTimesMs, absIndex)
+    t
+
+f_node_json(nLib.Node node, string direction, int arrIndex) =>
+    string s = "{"
+    s += "\"direction\":\"" + direction + "\","
+    s += "\"arr_index\":" + str.tostring(arrIndex) + ","
+    s += "\"index_pre_node\":" + str.tostring(node.indexPreNode) + ","
+    s += "\"index_node\":" + str.tostring(node.indexNode) + ","
+    s += "\"index_correction\":" + str.tostring(node.indexCorrection) + ","
+    s += "\"time_pre_node\":" + str.tostring(f_time_ms_by_abs_index(node.indexPreNode)) + ","
+    s += "\"time_node\":" + str.tostring(f_time_ms_by_abs_index(node.indexNode)) + ","
+    s += "\"time_correction\":" + str.tostring(f_time_ms_by_abs_index(node.indexCorrection)) + ","
+    s += "\"number_node\":" + str.tostring(node.numberNode) + ","
+    s += "\"low_pre_node\":" + str.tostring(node.lowPreNode) + ","
+    s += "\"high_node\":" + str.tostring(node.highNode) + ","
+    s += "\"low_correction\":" + str.tostring(node.lowCorrection) + ","
+    s += "\"amount_correction\":" + str.tostring(node.amountCorrection)
+    s += "}"
+    s
+
+f_snapshot_fingerprint() =>
+    string fp = str.tostring(Node.nodesUp.size()) + "|" + str.tostring(Node.nodesDown.size())
+    if Node.nodesUp.size() > 0
+        lastUp = Node.nodesUp.last()
+        fp += "|" + str.tostring(lastUp.indexNode) + "|" + str.tostring(lastUp.indexCorrection) + "|" + str.tostring(lastUp.numberNode) + "|" + str.tostring(lastUp.highNode) + "|" + str.tostring(lastUp.lowCorrection)
+    if Node.nodesDown.size() > 0
+        lastDown = Node.nodesDown.last()
+        fp += "|" + str.tostring(lastDown.indexNode) + "|" + str.tostring(lastDown.indexCorrection) + "|" + str.tostring(lastDown.numberNode) + "|" + str.tostring(lastDown.highNode) + "|" + str.tostring(lastDown.lowCorrection)
+    fp
+
+f_snapshot_json() =>
+    upSize = Node.nodesUp.size()
+    downSize = Node.nodesDown.size()
+    upFrom = math.max(upSize - maxNodesPerSide, 0)
+    downFrom = math.max(downSize - maxNodesPerSide, 0)
+    windowStartIndex = math.max(bar_index - startPoint + 1, 0)
+    windowEndIndex = math.min(math.max(bar_index - endPointInteractive + 1, 0), bar_index)
+
+    windowStartTimeMs = f_time_ms_by_abs_index(windowStartIndex)
+    windowEndTimeMs = f_time_ms_by_abs_index(windowEndIndex)
+
+    string snapshot = "{"
+    snapshot += "\"row_type\":\"snapshot\","
+    snapshot += "\"symbol\":\"" + syminfo.tickerid + "\","
+    snapshot += "\"exchange\":\"" + syminfo.prefix + "\","
+    snapshot += "\"timeframe\":\"" + timeframe.period + "\","
+    snapshot += "\"bar_index\":" + str.tostring(bar_index) + ","
+    snapshot += "\"bar_count\":" + str.tostring(bar_index + 1) + ","
+    snapshot += "\"bar_time\":" + str.tostring(time) + ","
+    snapshot += "\"window_start_index\":" + str.tostring(windowStartIndex) + ","
+    snapshot += "\"window_end_index\":" + str.tostring(windowEndIndex) + ","
+    snapshot += "\"window_start_time\":" + str.tostring(windowStartTimeMs) + ","
+    snapshot += "\"window_end_time\":" + str.tostring(windowEndTimeMs) + ","
+    snapshot += "\"start_point\":" + str.tostring(startPoint) + ","
+    snapshot += "\"end_point\":" + str.tostring(endPointInteractive) + ","
+    snapshot += "\"end_time\":" + str.tostring(endTime) + ","
+    snapshot += "\"calc_symmetry\":" + str.tostring(swCalcSimetry) + ","
+    snapshot += "\"calc_logarithm\":" + str.tostring(swCalcLogarithm) + ","
+    snapshot += "\"nodes_up_count\":" + str.tostring(upSize) + ","
+    snapshot += "\"nodes_down_count\":" + str.tostring(downSize) + ","
+    snapshot += "\"nodes_up_from\":" + str.tostring(upFrom) + ","
+    snapshot += "\"nodes_down_from\":" + str.tostring(downFrom) + ","
+    snapshot += "\"nodes_up\":["
+    if upSize > 0
+        for i = upFrom to upSize - 1
+            if i > upFrom
+                snapshot += ","
+            snapshot += f_node_json(Node.nodesUp.get(i), "up", i)
+
+    snapshot += "],\"nodes_down\":["
+    if downSize > 0
+        for i = downFrom to downSize - 1
+            if i > downFrom
+                snapshot += ","
+            snapshot += f_node_json(Node.nodesDown.get(i), "down", i)
+
+    snapshot += "]}"
+    snapshot
+
+var string lastLoggedFingerprint = ""
+bool isLastExecBar = barstate.islast and (barstate.isconfirmed or barstate.islastconfirmedhistory)
+var label loggerStatusLabel = na
+if swPrintNodeJson and isLastExecBar
+    fpNow = f_snapshot_fingerprint()
+    shouldLog = logOnEveryLastBarUpdate or fpNow != lastLoggedFingerprint
+    if shouldLog
+        lastLoggedFingerprint := fpNow
+        log.info("NCT_JSON|" + f_snapshot_json())
+
+if showLoggerStatusLabel and isLastExecBar
+    if not na(loggerStatusLabel)
+        label.delete(loggerStatusLabel)
+    statusText = "NCT logger: " + (swPrintNodeJson ? "ON" : "OFF") + "\nup=" + str.tostring(Node.nodesUp.size()) + " down=" + str.tostring(Node.nodesDown.size())
+    loggerStatusLabel := label.new(
+      x = bar_index,
+      y = high,
+      text = statusText,
+      yloc = yloc.abovebar,
+      style = label.style_label_left,
+      color = color.new(color.black, 0),
+      textcolor = color.white,
+      size = size.tiny
+    )
+
+// ─────────────────────────────────────────────
+bool is_green = bar_index >= (last_bar_index - endPointInteractive + 1)
+bgcolor(is_green ? color.new(color.green, 80) : na)
