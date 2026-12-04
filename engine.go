@@ -52,9 +52,13 @@ type Engine struct {
 
 // New constructs a chart with the last historical bar index declared up front.
 // The supplied bars may end before lastIndex, as with a chart with an open tail.
+// An empty config.Mode selects DefaultMode.
 func New(config Settings, lastIndex int) (*Engine, error) {
 	if lastIndex < 0 || lastIndex == math.MaxInt {
 		return nil, fmt.Errorf("invalid last chart index")
+	}
+	if config.Mode == "" {
+		config.Mode = DefaultMode
 	}
 	if config.Mode != NodeMode && config.Mode != ComplexMode {
 		return nil, fmt.Errorf("invalid mode %q", config.Mode)

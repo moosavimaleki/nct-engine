@@ -11,6 +11,8 @@ const (
 	NodeMode Mode = "node"
 	// ComplexMode uses nLib_Range_ex_2_developer/10 and Complex backtesting.
 	ComplexMode Mode = "complex"
+	// DefaultMode is used when no counting mode is specified.
+	DefaultMode = ComplexMode
 )
 
 // NumericMode identifies the comparison and display rounding behavior.
@@ -81,7 +83,11 @@ type Settings struct {
 }
 
 // DefaultSettings returns the computational defaults of the selected Pine script.
+// An empty mode selects DefaultMode.
 func DefaultSettings(mode Mode) Settings {
+	if mode == "" {
+		mode = DefaultMode
+	}
 	s := Settings{
 		Mode: mode, NumericMode: TradingView, StartPoint: 2200, Symmetry: true,
 		Pattern: 121, Buy: true, Sell: true,

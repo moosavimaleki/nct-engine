@@ -30,10 +30,8 @@ func Decode(in io.Reader) (Request, nct.Settings, error) {
 	if err := dec.Decode(new(json.RawMessage)); !errors.Is(err, io.EOF) {
 		return req, nct.Settings{}, fmt.Errorf("expected exactly one JSON request")
 	}
-	if req.Mode == "" {
-		req.Mode = nct.ComplexMode
-	}
 	s := nct.DefaultSettings(req.Mode)
+	req.Mode = s.Mode
 	if len(req.Settings) > 0 {
 		dec = json.NewDecoder(bytes.NewReader(req.Settings))
 		dec.DisallowUnknownFields()

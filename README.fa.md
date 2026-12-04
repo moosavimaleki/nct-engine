@@ -5,7 +5,7 @@
 | حالت | مرجع | خروجی |
 | --- | --- | --- |
 | `node` | `node.pine` و کتابخانهٔ `Lib_NCT/1` | نودهای صعودی و نزولی، با محاسبهٔ خطی یا لگاریتمی و سیمتری قابل تنظیم |
-| `complex` | `complex.pine` و کتابخانهٔ `nLib_Range_ex_2_developer/10` | نودها، موقعیت‌ها، رویدادهای TP/SL/FR و آمار نمایشی Pine |
+| `complex` (پیش‌فرض) | `complex.pine` و کتابخانهٔ `nLib_Range_ex_2_developer/10` | نودها، موقعیت‌ها، رویدادهای TP/SL/FR و آمار نمایشی Pine |
 
 فایل‌های مرجع در [pinescript](pinescript) قرار دارند و از پوشهٔ هم‌نام پروژهٔ `NCT2` کپی شده‌اند. کتابخانهٔ `Lib_NCT/1` اثر xzbnm نیز از متن `NCT2/nct_script_original.md` استخراج شده و در همان پوشه است. `complex` همان ترتیب بررسی فروش و خرید و همان امکان ثبت دو رویداد خروج در یک کندل را حفظ می‌کند. آمار آن وضعیت شبیه‌سازی تاریخی Pine است.
 
@@ -25,17 +25,15 @@ import (
     nct "hamgit.ir/hamed19/nct-go-engine"
 )
 
-settings := nct.DefaultSettings(nct.NodeMode)
-settings.EndTime = nil // شمارش تا انتهای نمودار
+settings := nct.DefaultSettings(nct.DefaultMode)
 settings.StartPoint = 1000
-settings.Logarithmic = true
 
 latest, err := nct.Replay(context.Background(), bars, settings, nil)
 ```
 
 برای دریافت وضعیت هر کندل، به جای پارامتر آخر `nil`، تابع `func(nct.Snapshot) error` بدهید. برای پردازش تک‌به‌تک، `nct.New(settings, lastBarIndex)` و سپس `Push(bar)` و `Snapshot()` را صدا بزنید. هر موتور یک نمودار با مرز تاریخی ثابت است. برای جابه‌جایی پنجره یا تغییر تنظیمات، آن پنجره را دوباره با `Replay` اجرا کنید. زمان‌ها Unix میلی‌ثانیه‌اند. کندل‌های رنج با زمان مساوی به همان ترتیب ورودی پردازش می‌شوند.
 
-در حالت `node`، `EndTime` پیش‌فرض همان تاریخ پیش‌فرض Pine است. اگر پایان تعاملی نمی‌خواهید، مقدار را به `nil` تغییر دهید. بدون `EndTime` می‌توان نقطهٔ پایان را به‌صورت تعداد کندل از انتهای نمودار با `EndPoint` تعیین کرد. هر `Engine` باید از یک مسیر فراخوانی شود. موتورهای جدا را می‌توان هم‌زمان اجرا کرد.
+مقدار خالی برای حالت شمارش هم `complex` را انتخاب می‌کند. برای شمارش با `node.pine`، `nct.DefaultSettings(nct.NodeMode)` را صدا بزنید. در آن حالت، `EndTime` پیش‌فرض همان تاریخ پیش‌فرض Pine است. اگر پایان تعاملی نمی‌خواهید، مقدار را به `nil` تغییر دهید. بدون `EndTime` می‌توان نقطهٔ پایان را به‌صورت تعداد کندل از انتهای نمودار با `EndPoint` تعیین کرد. هر `Engine` باید از یک مسیر فراخوانی شود. موتورهای جدا را می‌توان هم‌زمان اجرا کرد.
 
 ## اجرا برای زبان‌های دیگر
 
@@ -48,8 +46,6 @@ go build -buildvcs=false -o nct-engine ./cmd/nct-engine
 curl -sS http://127.0.0.1:8080/v1/replay \
   -H 'Content-Type: application/json' \
   -d '{
-    "mode": "node",
-    "settings": {"end_time": null, "logarithmic": false},
     "bars": [
       {"time": 1000, "open": 100, "high": 101, "low": 99, "close": 100},
       {"time": 2000, "open": 100, "high": 104, "low": 100, "close": 103},
@@ -60,7 +56,7 @@ curl -sS http://127.0.0.1:8080/v1/replay \
   }'
 ```
 
-`GET /healthz` آماده بودن سرویس را گزارش می‌کند. تنظیمات JSON روی پیش‌فرض همان حالت اعمال می‌شوند. نام‌های همهٔ تنظیمات در [Settings](types.go) آمده‌اند. هر درخواست نمودار مستقل دارد. خروجی پیش‌فرض آخرین وضعیت به‌صورت JSON است. با `"trace": true` خروجی NDJSON است و هر خط یک وضعیت کندل دارد. اگر در پاسخ HTTP یک کندل دیرتر نامعتبر باشد، آخرین خط trace شیء `error` خواهد بود و کل درخواست باید ناقص محسوب شود. همان درخواست با `./nct-engine replay < request.json` روی stdin هم اجرا می‌شود. در CLI، وضعیت خروج غیرصفر یعنی trace کامل نیست.
+`GET /healthz` آماده بودن سرویس را گزارش می‌کند. درخواست بدون `mode` از `complex` استفاده می‌کند. برای انتخاب شمارش `node.pine`، `"mode": "node"` را به درخواست اضافه کنید. تنظیمات JSON روی پیش‌فرض همان حالت اعمال می‌شوند. نام‌های همهٔ تنظیمات در [Settings](types.go) آمده‌اند. هر درخواست نمودار مستقل دارد. خروجی پیش‌فرض آخرین وضعیت به‌صورت JSON است. با `"trace": true` خروجی NDJSON است و هر خط یک وضعیت کندل دارد. اگر در پاسخ HTTP یک کندل دیرتر نامعتبر باشد، آخرین خط trace شیء `error` خواهد بود و کل درخواست باید ناقص محسوب شود. همان درخواست با `./nct-engine replay < request.json` روی stdin هم اجرا می‌شود. در CLI، وضعیت خروج غیرصفر یعنی trace کامل نیست.
 
 ## تطبیق با Pine
 

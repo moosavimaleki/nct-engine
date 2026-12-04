@@ -64,6 +64,30 @@ func TestNodeReferenceModes(t *testing.T) {
 	}
 }
 
+func TestDefaultCountingMode(t *testing.T) {
+	t.Parallel()
+	settings := nct.DefaultSettings("")
+	complexSettings := nct.DefaultSettings(nct.ComplexMode)
+	if !reflect.DeepEqual(settings, complexSettings) {
+		t.Fatalf("omitted mode returned %+v, want %+v", settings, complexSettings)
+	}
+
+	bars := chart()
+	ctx := context.Background()
+	want, err := nct.Replay(ctx, bars, complexSettings, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings.Mode = ""
+	got, err := nct.Replay(ctx, bars, settings, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("omitted mode returned %+v, want %+v", got, want)
+	}
+}
+
 func TestReplayMatchesPushAndRetainsSnapshots(t *testing.T) {
 	t.Parallel()
 	bars := chart()
