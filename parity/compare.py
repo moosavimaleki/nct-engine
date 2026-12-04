@@ -12,6 +12,8 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from stress_cases import dataset_metrics, gapped_ranges, logarithmic_witnesses, stress_jobs, wide_minutes
+
 def digest(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
@@ -109,6 +111,16 @@ def diagnostic(value):
     return value
 
 
+def mismatch_at(bar, actual, reference):
+    if isinstance(actual, list) and isinstance(reference, list):
+        first = next((i for i, (a, b) in enumerate(zip(actual, reference)) if not rounded_equal(a, b)),
+                     min(len(actual), len(reference)))
+        return dict(bar=bar, item=first, go_count=len(actual), pine_count=len(reference),
+                    go=diagnostic(actual[first] if first < len(actual) else None),
+                    pine=diagnostic(reference[first] if first < len(reference) else None))
+    return dict(bar=bar, go=diagnostic(actual), pine=diagnostic(reference))
+
+
 def go_projection(row,mode):
     result={name:[[node[k] for k in FIELDS] for node in row[name] or []] for name in ('up','down')}
     result['index']=row['index']
@@ -154,8 +166,7 @@ def compare(case, nct2, bundle, binary, work):
             row_count+=1
             for key in output:
                 if not rounded_equal(output[key],expected[key]) and key not in differences:
-                    differences[key]=dict(bar=output['index'],go=diagnostic(output[key][-3:] if isinstance(output[key],list) else output[key]),
-                                          pine=diagnostic(expected[key][-3:] if isinstance(expected[key],list) else expected[key]))
+                    differences[key] = mismatch_at(output['index'], output[key], expected[key])
         if row_count!=len(candles):
             return dict(case=name,error=f'rows: {row_count}, expected {len(candles)}')
     return dict(case=name, mode=mode, timeframe=timeframe, bars=row_count, differences=differences,
@@ -222,32 +233,46 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--nct2',type=Path,default=ROOT,
                         help='Pine source root (defaults to this repository)')
-    tools=ROOT.parent/'expert'/'tools'/'mavrik-trainer'
-    parser.add_argument('--pinets',type=Path,default=tools/'pinets')
-    parser.add_argument('--fixtures',type=Path,default=ROOT.parent/'expert'/'analysis'/'ex5lab'/'queue'/'benchmarks'/'nct-pinets-matrix-20261106'/'run-01')
+    parser.add_argument('--pinets',type=Path,default=SCRIPT_PATH/'pinets')
+    parser.add_argument('--fixtures',type=Path,default=SCRIPT_PATH/'fixtures'/'complex-pinets-matrix')
     parser.add_argument('--output',type=Path,required=True)
-    parser.add_argument('--quick',action='store_true')
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument('--quick',action='store_true')
+    suite.add_argument('--stress',action='store_true',help='Test gapped OHLC, wide prices and additional settings.')
     parser.add_argument('--workers',type=int,default=2)
     args=parser.parse_args()
     args.output.parent.mkdir(exist_ok=True,parents=True)
     version=json.loads((args.pinets/'node_modules/pinets/package.json').read_text())['version']
     if version!='0.13.1':
         raise ValueError(f'PineTS 0.13.1 fixture reference required, found {version}')
+    report = {}
     with TemporaryDirectory(prefix='nct-go-parity-') as tmp:
         path=Path(tmp)
         binary=str(path/'nct-engine')
         subprocess.run(['go','build','-buildvcs=false','-o',binary,'./cmd/nct-engine'],check=True,cwd=ROOT)
+        if args.stress:
+            datasets = [('wide-m1', '1', wide_minutes()), ('gapped-100r', '100R', gapped_ranges())]
+            jobs = stress_jobs(datasets)
+        else:
+            jobs = cases_for(args.fixtures,args.quick)
         with ThreadPoolExecutor(max_workers=args.workers) as pool:
-            jobs=cases_for(args.fixtures,args.quick)
             results=list(pool.map(lambda case:compare(case,args.nct2,args.pinets,binary,path),jobs))
-    passed=sum(not row.get('error') and not row.get('differences') for row in results)
-    args.output.write_text(json.dumps(dict(cases=len(results), passed=passed, bars=sum(r.get('bars',0) for r in results),
-                                          pinets_version=version, results=results),indent=2)+'\n')
+        passed_cases = {row['case'] for row in results if not row.get('error') and not row.get('differences')}
+        if args.stress:
+            report['datasets'] = {name: dataset_metrics(candles) for name, _, candles in datasets}
+            report['logarithmic_witnesses'] = logarithmic_witnesses(datasets, path, passed_cases)
+    passed = len(passed_cases)
+    report.update(cases=len(results), passed=passed, bars=sum(r.get('bars',0) for r in results),
+                  pinets_version=version, results=results)
+    args.output.write_text(json.dumps(report,indent=2)+'\n')
     print(f'{passed}/{len(results)} matched: {args.output}')
     for row in results:
         if row.get('error') or row.get('differences'):
             print(row['case'],row.get('error') or json.dumps(row['differences'])[:900])
-    return passed!=len(results)
+    missing_witness = any(witness['difference'] is None for witness in report.get('logarithmic_witnesses', []))
+    if missing_witness:
+        print('Stress matrix did not establish a logarithmic node difference for every mode pair')
+    return passed != len(results) or missing_witness
 
 
 if __name__=='__main__':

@@ -1,0 +1,7 @@
+{
+  "name": "nct-pinets-parity",
+  "private": true,
+  "type": "module",
+  "description": "Independent execution of supplied local NCT Pine sources with PineTS",
+  "dependencies": {"pinets": "0.13.1"}
+}

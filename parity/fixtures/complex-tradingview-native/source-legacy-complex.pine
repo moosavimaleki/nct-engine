@@ -1,0 +1,1085 @@
+// This Pine Script™ code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// © xzbnm
+//@version=6
+indicator("nct-3.7.3.3 Complex" ,overlay =true ,max_bars_back = 4999,max_labels_count = 500,max_boxes_count = 500,max_lines_count = 500)
+
+// import aliarjxzbnm/nLib_Range_ex_2_developer/3 as nLib //not fixed double
+import aliarjxzbnm/nLib_Range_ex_2_developer/10 as nLib
+// import aliarjxzbnm/Lib_NCT/1 as nLib/
+//#region ———————————————————— BackTest Code
+
+swBackTest_Sell              = input.bool (true ,'Sell' ,inline = "0") // Run Backtet Setup 1 2 1
+swBackTest_Buy               = input.bool (true ,'Buy' ,inline = "0") // Run Backtet Setup 1 2 1
+
+swBackTest_xxx              = input.int   (121  ,'ستاپ ...?' ,inline = "01") // Run Backtet Setup 1 2 1
+
+// isCheckCorrectionNode_0        = input.bool (true ,'اصلاح نود صفر'   ,inline = "001") // node is sharp
+// max_percent_correctionNode_0   = input.float(50  ,' %'               ,inline = "001") //
+// max_size_candlesNode_0         = input.int  (30   ,' size Candles: ' ,inline = "001")
+
+isCheckCorrectionNode_1        = input.bool (true ,'اصلاح نود اول'   ,inline = "1") // node is sharp
+max_percent_correctionNode_1   = input.float(50  ,' %'               ,inline = "1") //
+max_size_candlesNode_1         = input.int  (30   ,'تعداد کندل ' ,inline = "1")
+
+isCheckCorrectionBeforLastNode        = input.bool (true ,'اصلاح نود دوم'   ,inline = "11") // node is sharp
+max_percent_correctionBeforLastNode   = input.float(50  ,' %'               ,inline = "11") //
+max_size_candlesBeforLastNode         = input.int  (30   ,'تعداد کندل: ' ,inline = "11")
+
+isCheckCorrectionLastNode        = input.bool (true ,'اصلاح نود سوم'    ,inline = "111") // node is sharp
+max_percent_correctionLastNode   = input.float(50   ,' %'               ,inline = "111") //
+max_size_candlesLastNode         = input.int  (30   ,'تعداد کندل: '  ,inline = "111") //
+
+isCheckPercentNode_0toNode_1 = input.bool (true ,'نسبت نود صفر به اول'     ,inline = "02") // node is sharp
+max_percent_Node_0toNode_1   = input.float(40   ,'% '        ,inline = "02") //
+
+isCheckPercentLastNodeToBeforNode = input.bool (true ,'نسبت نود سوم به دوم'     ,inline = "2") // node is sharp
+max_percent_lastNodeToBeforNode   = input.float(50   ,'% '        ,inline = "2") //
+
+isCheckSimmetryDouble             = input.bool (true ,'  سقف سیمتری دوبل نود اول '     ,inline = "21") //
+
+isCheckSharpNode1_2               = input.bool (false ,'نودها شارپ باشند'     ,inline = "23") //
+
+isCheckMaxAmountNodes             = input.bool (true ,'حداکثر محدوده قیمتی'     ,inline = "24") // node is sharp
+max_AmountNodes                   = input.float(20  ,'$'        ,inline = "24")
+
+deposit         = input.float(100,'Deposit ' ,group = '   .',inline = "3") //first deposit
+// spread          = input.float(0.0,'Spread ' ,group = '   .',inline = "4") // spread
+risk            = input.float(5.0,'Risk '        ,group = '   .',inline = "1",tooltip = "%") // risk of lot
+freeRisk        = input.float(150,'Free Risk  % ',group = '   .',inline = "2") //  % free Risk
+reward          = input.float(1.0,'Reward '      ,group = '   .',inline = "3",tooltip = "risk to reward") // risk of lot
+// @type                                An object to maintain a  settings, pivots, and cumulative volume.
+type BackTest
+    bool  backTest       = true
+    float profit         = 1000.0
+    float deposit        = 1000
+    float spread         = 0.0
+    float lot            = 1
+    float risk           = 5 // 1%
+    float reward         = 1.0
+    float commision      = 3.5 // 1%
+    float pipValuePerStandardLot = 10 // 1%
+
+
+    int   countTrades = 0       // total All Trades
+    int   countBuy       = 0    // total Buy
+    int   countSell      = 0    // total Sell
+    int   countTP        = 0    // total Take Profit Trades
+    int   countSL        = 0    // total Stop Loss Trades
+    int   countFR        = 0    // total Free Risk Trades
+
+    float winrate        = 0.0
+    float drawdown       = 0.0
+    float drawdown_temp  = 0.0
+
+    int  timenow_temp = 1745332061245
+
+    bool  isCheckCorrectionNode_1          = true
+    float max_percent_correctionNode_1     = 84
+    int   max_size_candlesNode_1           = 30
+
+
+
+    bool  isCheckCorrectionLastNode           = true
+    float max_percent_correctionLastNode      = 84
+    int   max_size_candlesLastNode            = 30
+
+    bool  isCheckCorrectionBeforLastNode      = true
+    float max_percent_correctionBeforLastNode = 84
+    int   max_size_candlesBeforLastNode       = 30
+
+    bool  isCheckPercentLastNodeToBeforNode   = true
+    float max_percent_lastNodeToBeforNode     = 50
+
+    bool  isCheckPercentNode_0toNode_1   = true
+    float max_percent_Node_0toNode_1    = 50
+
+    bool isCheckSimmetryDouble                = true
+
+    bool isCheckSharpNode1_2                  = true
+
+    bool isCheckMaxAmountNodes                = true
+    float max_AmountNodes                     = 5
+
+
+type Position
+    bool   isFreeRisk      = false
+    bool   swClosePosition = false
+    string typeOrder       = 'buy'
+    // bool  sw_Buy     = true
+    // bool  swOpenOrder_Buy  = false
+    int   indexNode             = 0
+    int   indexCorrection      = 0
+    float highNode              = 0.0
+    float lowCorrectionNode     = 0.0
+    float amountCorrectionNode  = 0.0
+
+    // int   indexNode_Sell             = 0
+    // int   indexCorrection_Sell       = 0
+    // float highNode_Sell              = 0.0
+    // float lowCorrectionNode_Sell     = 0.0
+    // float amountCorrectionNode_Sell  = 0.0
+
+type ManagePositions
+    array<Position> positions
+
+
+type IndexLable
+    int indexNode
+
+type Orders
+    array<IndexLable> indexNode_TP // tp index
+    array<IndexLable> indexNode_SL // sl index
+    array<IndexLable> indexNode_FR // free risk index
+    array<IndexLable> indexNode_En // entry index
+
+
+var ManagePositions   allPositions = ManagePositions.new(array.new<Position>())
+var BackTest          backTest     = BackTest.new(deposit = deposit,profit = deposit ,spread =0.0 ,risk = risk,reward =reward ,max_percent_lastNodeToBeforNode = max_percent_lastNodeToBeforNode ,isCheckPercentLastNodeToBeforNode =isCheckPercentLastNodeToBeforNode ,isCheckSimmetryDouble = isCheckSimmetryDouble,isCheckSharpNode1_2 =isCheckSharpNode1_2 ,isCheckMaxAmountNodes =isCheckMaxAmountNodes ,max_AmountNodes =max_AmountNodes ,isCheckCorrectionBeforLastNode =isCheckCorrectionBeforLastNode,max_percent_correctionBeforLastNode= max_percent_correctionBeforLastNode ,max_percent_correctionLastNode =max_percent_correctionLastNode ,isCheckCorrectionLastNode =isCheckCorrectionLastNode ,max_size_candlesLastNode = max_size_candlesLastNode , max_size_candlesBeforLastNode = max_size_candlesBeforLastNode ,isCheckPercentNode_0toNode_1 = isCheckPercentNode_0toNode_1 ,max_percent_Node_0toNode_1 =max_percent_Node_0toNode_1 ,isCheckCorrectionNode_1 = isCheckCorrectionNode_1 , max_percent_correctionNode_1 = max_percent_correctionNode_1 , max_size_candlesNode_1 = max_size_candlesNode_1)
+
+type Node
+    int     indexPreNode
+    int     indexNode
+    int     indexCorrection
+    int     numberNode
+    float   lowPreNode
+    float   highNode
+    float   lowCorrection
+    float   amountCorrection
+
+var Orders orders = Orders.new(array.new<IndexLable>(),array.new<IndexLable>(),array.new<IndexLable>(),array.new<IndexLable>())
+// var MangeOrder orderManger_121 = MangeOrder.new()
+// var MangeOrder orderManger_1211 = MangeOrder.new()
+
+
+var indexLablesTP = array.new_int()
+var indexLablesSL = array.new_int()
+
+openBuy(result,amount) =>
+    lot = (backTest.profit * backTest.risk/100) / (amount*10000) / 10
+    backTest.commision //3.5
+
+    if result == 'tp'
+        backTest.countTP        := backTest.countTP + 1
+        // backTest.profit         := backTest.profit + (backTest.deposit * (backTest.risk/100))
+        backTest.profit         := math.round(backTest.profit + ( (backTest.profit * (backTest.risk/100))*backTest.reward ) - (backTest.commision*lot), 1)
+
+    else if result == 'sl'
+        backTest.countSL        := backTest.countSL + 1
+        // backTest.profit         := backTest.profit - (backTest.deposit * (backTest.risk/100))
+        backTest.profit         := math.round(backTest.profit - (backTest.profit * (backTest.risk/100)) - (backTest.commision*lot), 1)
+
+    else if result == 'fr'
+        backTest.countFR        := backTest.countFR + 1
+        backTest.profit         := math.round(backTest.profit - (backTest.commision*lot), 1)
+        // backTest.profit         := backTest.profit - (backTest.deposit * (backTest.risk/100))
+
+    backTest.countTrades := backTest.countTrades + 1
+    backTest.countBuy    := backTest.countBuy + 1
+    backTest.winrate     := math.round( (backTest.countTP / (backTest.countTrades - backTest.countFR) )*100, 1)
+
+openSell(result,amount) =>
+    lot = (backTest.profit * backTest.risk/100) / (amount*10000) / 10
+    backTest.commision //3.5
+
+    if result == 'tp'
+        backTest.countTP        := backTest.countTP + 1
+        // backTest.profit         := backTest.profit + (backTest.deposit * (backTest.risk/100))
+        backTest.profit         := math.round(backTest.profit + ( (backTest.profit * (backTest.risk/100))*backTest.reward ) - (backTest.commision*lot), 1)
+
+    else if result == 'sl'
+        backTest.countSL        := backTest.countSL + 1
+        // backTest.profit         := backTest.profit - (backTest.deposit * (backTest.risk/100))
+        backTest.profit         := math.round(backTest.profit - (backTest.profit * (backTest.risk/100)) - (backTest.commision*lot), 1)
+
+    else if result == 'fr'
+        backTest.countFR        := backTest.countFR + 1
+        backTest.profit         := math.round(backTest.profit - (backTest.commision*lot), 1)
+        // backTest.profit         := backTest.profit - (backTest.deposit * (backTest.risk/100))
+
+    backTest.countTrades    := backTest.countTrades + 1
+    backTest.countSell      := backTest.countSell + 1
+    backTest.winrate        := math.round( (backTest.countTP / (backTest.countTrades - backTest.countFR) )*100, 1)
+
+//#endregion
+
+var cNode = nLib.newInstance(
+  nLib.Settings.new(
+      input.int(2200, 'starting point',minval = 1 , maxval = 5000 ,inline = "12", group = ' ',tooltip = "0 - 5000"),
+      input.int(0, 'end point', group = ' ',minval = 0 , maxval = 5000 ),
+      input(true,'Calc Nodes with Simetry' ,group = '  ',inline = "11",tooltip = "Calc Nodes with Simetry"),      input.string('Normal', title='Size', group= '   ', inline='13', options=['Auto',  'Huge',  'Large', 'Normal', 'Small', 'Tiny']),
+      input(defval = color.white ,inline = "13", group = '   '),
+      input(defval = color.yellow ,inline = "13", group = '   '),
+      input(defval = color.aqua ,inline = "13", group = '   '),
+      input(defval = color.lime ,inline = "13", group = '   '),
+      input(defval = color.orange ,inline = "13", group = '   '),
+      input(defval = color.fuchsia ,inline = "13", group = '   '),
+      input(defval = color.blue  ,inline = "13", group = '   '),
+      input(defval = color.red ,inline = "13", group = '   '),
+      true)
+ )
+// Update 'cNode' object on each bar with new ​pivots, ​volume, lines, labels.
+cNode.update()
+
+//#region ———————————————————— Data Code
+type Settings
+    int    startPoint = 16
+    int    endPoint = 9
+    bool   swCalcSimetry = true
+	string text_node_size = "Normal"
+	color  c1 = color.white
+	color  c2 = color.yellow
+	color  c3 = color.aqua
+	color  c4 = color.lime
+	color  c5 = color.orange
+	color  c6 = color.fuchsia
+	color  c7 = color.blue
+	color  c8 = color.red
+    bool   draw = true
+// @type                                Represents a significant level that indicates directional movement or potential support and resistance.
+    // @field ln                            A `line` object connecting the `start` and `end` chart points.
+    // @field lb                            A `label` object to display pivot values.
+    // @field isHigh                        A condition to determine whether the pivot is a pivot high.
+    // @field vol                           The cumulative volume for the pivot segment.
+    // @field start                         A `chart.point` object representing the coordinates of the previous point.
+    // @field end                           A `chart.point` object representing the coordinate of the current point.
+
+
+// @type                                Represents a significant level that indicates directional movement or potential support and resistance.
+// @field labelColor                           A `chart.point` object representing the coordinate of the current point.
+type Color
+    color   labelColor
+// @type                                An object to maintain a Zig Zag's settings, pivots, and cumulative volume.
+    // @field settings                      A `Settings` object to provide calculation and display properties.
+    // @field nodes                         An array of `Pivot` objects.
+    // @field i                             The volume sum for the current `Pivot` object's line segment.
+    // @field k                             A `Pivot` object used to project a line from the last pivot point to the current bar.
+type NDS
+    Settings     settings
+    array<Node>  nodes // just delete
+    array<Node>  nodesUp
+    array<Node>  nodesDown
+    array<Color> colors
+    string       lowerTimeframe = '1'
+    bool         swFirst = true
+    bool         swOpenPosition = false
+    bool         swOpenPosition_2 = false
+    float        takeProfit =0.0
+    float        stopLoss =0.0
+    int          i = 0
+    int          j = 0
+    int          k = 0
+
+    float        priceLowestCandle    = 999999
+    int          indexLowestCandle    = 0
+//#endregion
+
+// @function                            draw entry positions.
+draw_buy(indexHigh ,indexCorrection ,amountCorrection  ) =>
+
+    firstPoint  = chart.point.from_index(indexHigh        ,high[bar_index - indexHigh] )
+    secondPoint = chart.point.from_index(indexCorrection  ,low [bar_index - indexCorrection] )
+    box.new(firstPoint , secondPoint ,border_style=line.style_solid ,border_color = color.rgb(160, 43, 43, 63) ,bgcolor =color.rgb(175, 76, 76, 64)  )
+
+
+    firstPoint  := chart.point.from_index(indexHigh       ,high[bar_index - indexHigh] + amountCorrection ) //  orderManger.amountCorrectionNode_Buy)
+    secondPoint := chart.point.from_index(indexCorrection ,high[bar_index - indexHigh] )
+    box.new(firstPoint , secondPoint ,border_style=line.style_dashed ,border_color = #af4c4c00 ,bgcolor =color.rgb(26, 129, 33, 49)  )
+
+// @function                            draw entry positions.
+draw_sell(indexHigh ,indexCorrection ,amountCorrection  ) =>
+
+    firstPoint  = chart.point.from_index(indexHigh        ,high [bar_index - indexCorrection] )
+    secondPoint = chart.point.from_index(indexCorrection  ,low [bar_index - indexHigh] )
+    box.new(firstPoint , secondPoint ,border_style=line.style_solid ,border_color = color.rgb(160, 43, 43, 63) ,bgcolor =color.rgb(175, 76, 76, 64)  )
+
+
+    firstPoint  := chart.point.from_index(indexHigh       ,low[bar_index - indexHigh]  ) //  orderManger.amountCorrectionNode_Buy)
+    secondPoint := chart.point.from_index(indexCorrection ,low[bar_index - indexHigh] - amountCorrection)
+    box.new(firstPoint , secondPoint ,border_style=line.style_dashed ,border_color = #af4c4c00 ,bgcolor =color.rgb(26, 129, 33, 49)  )
+
+// @function                            check all setuo for entry.
+drawLables_text(showShapeEntryPosition) =>
+    if orders.indexNode_TP.size() > 0
+        for i = 0 to orders.indexNode_TP.size() - 1
+            l = orders.indexNode_TP.get(i)
+            let = label.new(x = l.indexNode, y = na, text = str.tostring( i+ 1 )+'. TP ' ,yloc = yloc.abovebar, style = label.style_none ,color =color.white , textcolor = color.green, size = size.normal)
+
+    if orders.indexNode_SL.size() > 0
+        for i = 0 to  orders.indexNode_SL.size() - 1
+            l = orders.indexNode_SL.get(i)
+            let = label.new(x = l.indexNode, y = na, text = str.tostring(i + 1)+'. SL',yloc = yloc.abovebar, style = label.style_none ,color =color.white , textcolor = color.red, size = size.normal)
+
+    if orders.indexNode_FR.size() > 0
+        for i = 0 to  orders.indexNode_FR.size() - 1
+            l = orders.indexNode_FR.get(i)
+            let = label.new(x = l.indexNode, y = na, text = str.tostring(i + 1)+'. FR',yloc = yloc.abovebar, style = label.style_none ,color =color.white , textcolor = color.blue, size = size.normal)
+
+    if orders.indexNode_En.size() > 0 and showShapeEntryPosition
+        for i = 0 to  orders.indexNode_En.size() - 1
+            l = orders.indexNode_En.get(i)
+            let = label.new(x = l.indexNode, y = na, text = 'entry',yloc = yloc.abovebar, style = label.style_triangledown,color =#fbff00 , textcolor = #ffee00, size = size.tiny)
+
+// @function                            check all setuo for entry.
+CheckDublicateTrade(highNode ,lowCorrection) =>
+    out = false
+    if allPositions.positions.size() > 0
+        for j = 0 to allPositions.positions.size() - 1
+
+            positionT = allPositions.positions.get(j)
+            if positionT.highNode == highNode and positionT.lowCorrectionNode == lowCorrection
+                out := true
+            // if positionT.highNode + positionT.amountCorrectionNode < high[0]
+            //     out := true
+
+    out
+// @function                            check all setuo for entry.
+CheckSharpTrendNode_2(indexPreNode ,indexNode )   =>
+    sharpTrendNode_2 = true
+    if bar_index -  indexPreNode > bar_index - indexNode
+        for k = bar_index - indexPreNode to bar_index - indexNode + 1
+            if open[k] <= close[k] //node is not sharp trend
+                sharpTrendNode_2 := false
+    sharpTrendNode_2
+
+// @function                            check all setuo for entry.
+CheckSharpTrendNode_UpTrend(indexPreNode ,indexNode )   =>
+    sharpTrendNode = true
+    if bar_index -  indexPreNode > bar_index - indexNode
+        for k = bar_index - indexPreNode to bar_index - indexNode + 1
+            // log.info('low Node: ' +str.tostring( high[k] ))
+            if open[k] >= close[k] //node is not sharp trend
+                sharpTrendNode := false
+
+    // log.info('sharpTrendNode: '+str.tostring( sharpTrendNode ))
+    sharpTrendNode
+
+CheckSharpTrendNode_DownTrend(indexPreNode ,indexNode )   =>
+    sharpTrendNode = true
+    if bar_index -  indexPreNode > bar_index - indexNode
+        for k = bar_index - indexPreNode to bar_index - indexNode + 1
+            // log.info('low Node: ' +str.tostring( high[k] ))
+            if open[k] <= close[k] //node is not sharp trend
+                sharpTrendNode := false
+
+    // log.info('sharpTrendNode: '+str.tostring( sharpTrendNode ))
+    sharpTrendNode
+
+// @function                            check all setuo for entry.
+
+ReverseNumber(input) =>
+    // number = 123411
+    number = input
+    reverse_num = 0
+    while number > 0
+        temp = number % 10
+        reverse_num := reverse_num * 10 + temp
+        number := int (number / 10)
+    // log.info( str.tostring(reverse_num) )
+    reverse_num
+
+CheckOpenTrade(typePositon = 'buy') =>
+
+    isOpenTrade = false
+    countPosition = allPositions.positions.size()
+    // log.info( 'countPosition : '+str.tostring(countPosition) )
+
+    if countPosition > 0
+
+        for j = 0 to countPosition - 1
+
+            positionT = allPositions.positions.get(j)
+
+            if typePositon == 'buy'
+                if positionT.swClosePosition == false and positionT.typeOrder == typePositon
+                    isOpenTrade := true
+
+            if typePositon == 'sell'
+                if positionT.swClosePosition == false and positionT.typeOrder == typePositon
+                    isOpenTrade := true
+
+    isOpenTrade
+
+CheckSetup_121_Buy() =>
+    sizeNodes = cNode.nodesUp.size()
+    // swBackTest_xxx := 1211
+    // log.info( str.tostring(ReverseNumber(swBackTest_xxx)) )
+
+    // isOpenTrade = CheckOpenTrade('buy')
+
+    if sizeNodes >= 1 //and isOpenTrade == false
+
+        node        = cNode.nodesUp.get(0)
+
+        lastNode    = cNode.nodesUp.get(0)
+        preLastNode = cNode.nodesUp.get(0)
+
+        Node_1      = cNode.nodesUp.get(0)
+
+        reservedNumbersSetup = ReverseNumber(swBackTest_xxx)
+        sizeNumbersSetup = str.length( str.tostring( reservedNumbersSetup ) )
+
+        maxIndexNodes = sizeNodes - 1
+        maxIndexSetup = sizeNumbersSetup - 1
+        indexBig      = maxIndexNodes - maxIndexSetup
+
+        i = 0
+        k = 0
+        while true
+            numbersSetup = reservedNumbersSetup
+
+            isNodeSort = true
+            tempLowPastNode = 0.0
+
+            if sizeNumbersSetup <= sizeNodes
+
+                i := indexBig - k
+
+                // if k == 1
+                //     break
+                if i < 0
+                    break
+                k := k + 1
+
+                counter_setup = 1
+                lowestNodes  = 0.0
+                highestNodes = 0.0
+
+                while numbersSetup > 0
+
+
+                    numberNodeFromSetup = int(numbersSetup % 10)
+
+                    node                := cNode.nodesUp.get(i)
+                    // if low[0] == 3346.54
+                    //     log.info('node:'+ str.tostring( node.highNode ))
+
+                    if numberNodeFromSetup != 8
+                        if node.numberNode != numberNodeFromSetup
+                            isNodeSort := false
+                            break
+
+                    if backTest.isCheckCorrectionNode_1
+                        if counter_setup == sizeNumbersSetup - 2// last node
+                            full = node.highNode - node.lowPreNode
+                            part = node.highNode - node.lowCorrection
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionNode_1
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckCorrectionLastNode
+                        if counter_setup == sizeNumbersSetup // last node
+                            full = node.highNode - node.lowPreNode
+                            part = node.highNode - node.lowCorrection
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionLastNode
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckCorrectionBeforLastNode
+                        if counter_setup == sizeNumbersSetup - 1 // before last node
+                            full = node.highNode - node.lowPreNode
+                            part = node.highNode - node.lowCorrection
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionBeforLastNode
+                                isNodeSort := false
+                                break
+
+                    if counter_setup == 1 // last node
+                        sizeCandles =  node.indexCorrection - node.indexPreNode
+                        if backTest.max_size_candlesNode_1 > sizeCandles
+                            isNodeSort := false
+                            break
+
+                    if counter_setup == sizeNumbersSetup // last node
+                        sizeCandles =  node.indexCorrection - node.indexPreNode
+                        if backTest.max_size_candlesLastNode > sizeCandles
+                            isNodeSort := false
+                            break
+
+                    if counter_setup == sizeNumbersSetup - 1 // before last node
+                        sizeCandles =  node.indexCorrection -  node.indexPreNode
+                        if backTest.max_size_candlesBeforLastNode > sizeCandles
+                            isNodeSort := false
+                            break
+
+
+                    if backTest.isCheckPercentLastNodeToBeforNode
+                        // if counter_setup == sizeNumbersSetup - 1 // befor last node
+                        if counter_setup == sizeNumbersSetup // last node
+                            full = preLastNode.highNode - preLastNode.lowPreNode
+                            part = preLastNode.highNode - node.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_lastNodeToBeforNode
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckPercentNode_0toNode_1
+                        // if counter_setup == sizeNumbersSetup - 1 // befor last node
+                        if counter_setup == 1 and i > 0// last node
+                            // if i > cNode.nodesUp.size() >
+                            preNode = cNode.nodesUp.get(i-1)
+                            full = preNode.highNode - preNode.lowCorrection
+                            part = preNode.highNode - node.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_Node_0toNode_1
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckSimmetryDouble
+                        if counter_setup == 1
+                            Node_1 := node
+                        if counter_setup == 2
+                            simmetryDouble =  Node_1.highNode - Node_1.lowPreNode
+                            if Node_1.highNode+ simmetryDouble < node.highNode
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckSharpNode1_2
+                        if counter_setup == 1
+                            sw  = CheckSharpTrendNode_UpTrend(node.indexPreNode,node.indexNode )
+                            sw2 = CheckSharpTrendNode_DownTrend(node.indexNode,node.indexCorrection )
+                            if sw == false or sw2 == false
+                                isNodeSort := false
+                                break
+
+                        if counter_setup == 2
+                            sw  = CheckSharpTrendNode_UpTrend(node.indexPreNode,node.indexNode )
+                            sw2 = CheckSharpTrendNode_DownTrend(node.indexNode,node.indexCorrection )
+                            if sw == false or sw2 == false
+                                isNodeSort := false
+                                break
+
+
+                    if backTest.isCheckMaxAmountNodes
+
+                        if sizeNumbersSetup == 1
+                            compare = node.highNode - node.lowPreNode
+
+                            if compare > backTest.max_AmountNodes
+                                isNodeSort := false
+                                break
+
+                        if sizeNumbersSetup == 2
+
+                            if counter_setup == 1
+                                lowestNodes  := node.lowPreNode
+                                highestNodes := node.highNode
+
+                            if counter_setup == 2
+
+                                if node.highNode > highestNodes
+                                    highestNodes := node.highNode
+
+                                compare = highestNodes - lowestNodes
+
+                                if compare > backTest.max_AmountNodes
+                                    isNodeSort := false
+                                    break
+
+                        if sizeNumbersSetup > 2
+
+                            if counter_setup == sizeNumbersSetup - 2 // 1
+                                lowestNodes  := node.lowPreNode
+                                highestNodes := node.highNode
+
+                            if counter_setup == sizeNumbersSetup - 1
+                                if node.highNode > highestNodes
+                                    highestNodes := node.highNode
+
+                                // tempLowPastNode := node.lowPreNode
+                            if counter_setup == sizeNumbersSetup
+
+                                if node.highNode > highestNodes
+                                    highestNodes := node.highNode
+
+                                compare = highestNodes - lowestNodes
+
+                                if compare > backTest.max_AmountNodes
+                                    isNodeSort := false
+                                    break
+
+                    i := i + 1
+                    if counter_setup == sizeNumbersSetup - 1
+                        preLastNode := node
+
+                    if counter_setup == sizeNumbersSetup
+                        lastNode := node
+                        break
+
+                    counter_setup := counter_setup + 1
+                    numbersSetup := int(numbersSetup / 10)
+            else
+                break
+
+            if isNodeSort
+                Node_2 = preLastNode
+                Node_3 = lastNode
+
+                isDublicateTrade = CheckDublicateTrade(Node_3.highNode , Node_3.lowCorrection )
+
+                if isDublicateTrade == false
+
+                    if high[0] >= Node_3.highNode //and Node_3.highNode <= Node_2.highNode//and high[0] < Node_3.highNode + Node_3.amountCorrection
+
+                        positionT = Position.new()
+                        positionT.indexNode               := Node_3.indexNode
+                        positionT.indexCorrection         := Node_3.indexCorrection
+                        positionT.highNode                := Node_3.highNode
+                        positionT.lowCorrectionNode       := Node_3.lowCorrection
+                        positionT.amountCorrectionNode    := Node_3.amountCorrection*backTest.reward
+                        positionT.typeOrder               := 'buy'
+                        allPositions.positions.push(positionT)
+
+                        IndexLable indexLabel = IndexLable.new(bar_index)
+                        orders.indexNode_En.push(indexLabel)
+                            // label.new(x = bar_index, y = na, text ='',yloc = yloc.abovebar, style = label.style_arrowdown ,color =#eeff00 , textcolor = #ffd900, size = size.large)
+
+
+    if allPositions.positions.size() > 0
+
+        for j = 0 to allPositions.positions.size() - 1
+
+            positionT = allPositions.positions.get(j)
+
+            if positionT.swClosePosition == false and positionT.typeOrder == 'buy'
+                // log.info('high[0] :'+ str.tostring( high[0] ))
+                // for get Take Profit
+                if high[0] >= positionT.highNode + positionT.amountCorrectionNode
+                    openBuy('tp',positionT.amountCorrectionNode)
+                    IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                    orders.indexNode_TP.push(indexLabel)
+                    draw_buy(positionT.indexNode , positionT.indexCorrection , positionT.amountCorrectionNode )
+                    positionT.swClosePosition := true
+                    allPositions.positions.set(j ,positionT )
+
+
+                if high[0] >= positionT.highNode + ( positionT.amountCorrectionNode * (freeRisk/100) )
+
+                    // draw_buy(positionT.indexNode_Buy , positionT.indexCorrection_Buy , positionT.amountCorrectionNode_Buy)
+                    positionT.isFreeRisk := true
+                    allPositions.positions.set(j ,positionT )
+
+                // for get Stop Loss
+                if low[0] < positionT.lowCorrectionNode //- 0.01
+                    if positionT.isFreeRisk
+                        openBuy('fr',positionT.amountCorrectionNode)
+                        draw_buy(positionT.indexNode , positionT.indexCorrection , positionT.amountCorrectionNode )
+
+                        IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                        orders.indexNode_FR.push(indexLabel)
+                        positionT.swClosePosition := true
+                        allPositions.positions.set(j ,positionT )
+                    else
+                        openBuy('sl',positionT.amountCorrectionNode)
+                        draw_buy(positionT.indexNode , positionT.indexCorrection, positionT.amountCorrectionNode )
+
+                        IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                        orders.indexNode_SL.push(indexLabel)
+                        positionT.swClosePosition := true
+                        allPositions.positions.set(j ,positionT )
+
+// @function                            check all setuo for entry.
+CheckSetup_121_Sell() =>
+    sizeNodes = cNode.nodesDown.size()
+
+    // isOpenTrade = CheckOpenTrade('sell')
+
+    if sizeNodes >= 1
+
+
+
+        lastNode    = cNode.nodesDown.get(0)
+        preLastNode = cNode.nodesDown.get(0)
+        node        = cNode.nodesDown.get(0)
+        Node_1      = cNode.nodesDown.get(0)
+
+
+        reservedNumbersSetup = ReverseNumber(swBackTest_xxx)
+        sizeNumbersSetup = str.length( str.tostring( reservedNumbersSetup ) )
+
+        maxIndexNodes = sizeNodes - 1
+        maxIndexSetup = sizeNumbersSetup - 1
+        indexBig      = maxIndexNodes - maxIndexSetup
+
+        i = 0
+        k = 0
+        while true
+            numbersSetup = reservedNumbersSetup
+
+            isNodeSort = true
+            tempLowPastNode = 0.0
+
+            if sizeNumbersSetup <= sizeNodes
+
+                i := indexBig - k
+
+                // if k == 1
+                //     break
+
+                if i < 0
+                    break
+                k := k + 1
+
+                counter_setup = 1
+                lowestNodes  = 0.0
+                highestNodes = 0.0
+
+                while numbersSetup > 0
+                    // log.info( str.tostring( int(numbersSetup % 10) ) )
+                    numberNodeFromSetup = int(numbersSetup % 10)
+
+                    node := cNode.nodesDown.get(i)
+                    if numberNodeFromSetup != 8
+                        if node.numberNode != numberNodeFromSetup
+                            isNodeSort := false
+                            break
+
+                    if backTest.isCheckCorrectionNode_1
+                        if counter_setup == sizeNumbersSetup - 2// last node
+                            full = node.lowPreNode - node.highNode
+                            part = node.lowCorrection - node.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionNode_1
+
+                                isNodeSort := false
+
+                    if backTest.isCheckCorrectionLastNode
+                        if counter_setup == sizeNumbersSetup // last node
+                            full = node.lowPreNode - node.highNode
+                            part = node.lowCorrection - node.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionLastNode
+
+                                isNodeSort := false
+
+                    if backTest.isCheckCorrectionBeforLastNode
+                        if counter_setup == sizeNumbersSetup - 1 // before last node
+                            full = node.lowPreNode - node.highNode
+                            part = node.lowCorrection - node.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_correctionBeforLastNode
+                                isNodeSort := false
+
+
+                    if counter_setup == sizeNumbersSetup // last node
+                        sizeCandles =  node.indexCorrection - node.indexPreNode
+                        if backTest.max_size_candlesLastNode > sizeCandles
+                            isNodeSort := false
+                            break
+
+                    if counter_setup == 1 // before last node
+                        sizeCandles =  node.indexCorrection -  node.indexPreNode
+                        if backTest.max_size_candlesNode_1 > sizeCandles
+                            isNodeSort := false
+                            break
+
+                    if counter_setup == sizeNumbersSetup - 1 // before last node
+                        sizeCandles =  node.indexCorrection -  node.indexPreNode
+                        if backTest.max_size_candlesBeforLastNode > sizeCandles
+                            isNodeSort := false
+                            break
+
+
+                    if backTest.isCheckPercentLastNodeToBeforNode
+                        if counter_setup == sizeNumbersSetup // last node
+                            full = preLastNode.lowPreNode - preLastNode.highNode
+                            part = node.highNode - preLastNode.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_lastNodeToBeforNode
+                                isNodeSort := false
+
+                    if backTest.isCheckPercentNode_0toNode_1
+                        // if counter_setup == sizeNumbersSetup - 1 // befor last node
+                        if counter_setup == 1 and i > 0// last node
+                            // if i > cNode.nodesUp.size() >
+                            preNode = cNode.nodesDown.get(i-1)
+                            full = preNode.lowCorrection - preNode.highNode
+                            part = node.highNode - preNode.highNode
+                            div  = part * 100 / full
+
+                            if div < backTest.max_percent_Node_0toNode_1
+                                isNodeSort := false
+                                break
+
+
+                    if backTest.isCheckSimmetryDouble
+                        if counter_setup == sizeNumbersSetup - 2
+                            Node_1 := node
+                        if counter_setup == sizeNumbersSetup - 1
+                            simmetryDouble = Node_1.lowPreNode - Node_1.highNode
+                            if Node_1.highNode - simmetryDouble < node.highNode
+                                isNodeSort := false
+                                break
+
+                    if backTest.isCheckSharpNode1_2
+                        if counter_setup == sizeNumbersSetup - 2
+                            sw  = CheckSharpTrendNode_DownTrend (node.indexPreNode,node.indexNode )
+                            sw2 = CheckSharpTrendNode_UpTrend   (node.indexNode,node.indexCorrection )
+                            if sw == false or sw2 == false
+                                isNodeSort := false
+
+                        if counter_setup == sizeNumbersSetup - 1
+                            sw  = CheckSharpTrendNode_DownTrend (node.indexPreNode,node.indexNode )
+                            sw2 = CheckSharpTrendNode_UpTrend   (node.indexNode,node.indexCorrection )
+                            if sw == false or sw2 == false
+                                isNodeSort := false
+
+
+                    if backTest.isCheckMaxAmountNodes
+
+                        if sizeNumbersSetup == 1
+                            compare = node.lowPreNode - node.highNode
+
+                            if compare > backTest.max_AmountNodes
+                                isNodeSort := false
+
+                        if sizeNumbersSetup == 2
+
+                            if counter_setup == sizeNumbersSetup - 2
+                                lowestNodes  := node.lowPreNode
+                                highestNodes := node.highNode
+
+                            if counter_setup == sizeNumbersSetup - 1
+
+                                if node.highNode < highestNodes
+                                    highestNodes := node.highNode
+
+                                compare = lowestNodes - highestNodes
+
+                                if compare > backTest.max_AmountNodes
+                                    isNodeSort := false
+
+                        if sizeNumbersSetup > 2
+
+                            if counter_setup == sizeNumbersSetup - 2
+                                lowestNodes  := node.lowPreNode
+                                highestNodes := node.highNode
+
+                            if counter_setup == sizeNumbersSetup - 1
+                                if node.highNode < highestNodes
+                                    highestNodes := node.highNode
+
+                                // tempLowPastNode := node.lowPreNode
+                            if counter_setup == sizeNumbersSetup
+
+                                if node.highNode < highestNodes
+                                    highestNodes := node.highNode
+
+                                compare = lowestNodes - highestNodes
+
+                                if compare > backTest.max_AmountNodes
+                                    // log.info('highestNodes: ' +str.tostring( highestNodes ) + ' lowestNodes: ' +str.tostring( lowestNodes ))
+                                    // log.info('compare: ' +str.tostring( compare ) + ' > amount: ' +str.tostring( backTest.max_AmountNodes ))
+                                    // log.info(' ')
+                                    isNodeSort := false
+
+                    i := i + 1
+                    if counter_setup == sizeNumbersSetup - 1
+                        preLastNode := node
+
+                    if counter_setup == sizeNumbersSetup
+                        lastNode := node
+
+                    counter_setup := counter_setup + 1
+                    numbersSetup := int(numbersSetup / 10)
+            else
+                break
+            if isNodeSort
+
+                Node_2 = preLastNode
+                Node_3 = lastNode
+
+                dublicateTrade = CheckDublicateTrade(Node_3.highNode , Node_3.lowCorrection )
+                // log.info('1111111111111Node_3.highNode:'+ str.tostring( Node_3.highNode ))
+                // log.info('dublicateTrade :'+ str.tostring( dublicateTrade ))
+                if dublicateTrade == false
+
+                    positionT = Position.new()
+                    if low[0] <= Node_3.highNode //and Node_3.highNode >= Node_2.highNode// and low[0] > Node_3.highNode - Node_3.amountCorrection
+
+                        // log.info('1111111111111Node_3.highNode:'+ str.tostring( Node_3.highNode ))
+                        // log.info('1111111111111Node_3.highNode:'+ str.tostring( Node_3.amountCorrection ))
+                        // log.info('1111111111111Node_3.highNode:'+ str.tostring( Node_3.lowCorrection ))
+
+                        positionT.indexNode               := Node_3.indexNode
+                        positionT.indexCorrection         := Node_3.indexCorrection
+                        positionT.highNode                := Node_3.highNode
+                        positionT.lowCorrectionNode       := Node_3.lowCorrection
+                        positionT.amountCorrectionNode    := Node_3.amountCorrection*backTest.reward
+                        positionT.typeOrder               := 'sell'
+                        positionT.swClosePosition         := false
+
+                        allPositions.positions.push(positionT)
+                        // log.info('positionT.amountCorrectionNode :'+ str.tostring( positionT.amountCorrectionNode ))
+                        IndexLable indexLabel = IndexLable.new(bar_index)
+                        orders.indexNode_En.push(indexLabel)
+                        // label.new(x = bar_index, y = na, text ='',yloc = yloc.abovebar, style = label.style_arrowdown ,color =#eeff00 , textcolor = #ffd900, size = size.large)
+
+
+    if allPositions.positions.size() > 0
+        positionT = allPositions.positions.get(0)
+        for j = 0 to allPositions.positions.size() - 1
+
+            positionT := allPositions.positions.get(j)
+            // log.info('low :'+ str.tostring( low[0] ))
+            // log.info('positionT.highNode - positionT.amountCorrectionNode :'+ str.tostring( positionT.highNode - positionT.amountCorrectionNode ))
+            // log.info('sw :'+ str.tostring( positionT.swClosePosition ))
+            // log.info('                    ')
+            if positionT.swClosePosition == false and positionT.typeOrder == 'sell'
+
+                // for get Take Profit
+                if low <= positionT.highNode - positionT.amountCorrectionNode
+                    openSell('tp',positionT.amountCorrectionNode)
+                    IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                    orders.indexNode_TP.push(indexLabel)
+                    draw_sell(positionT.indexNode , positionT.indexCorrection , positionT.amountCorrectionNode )
+                    positionT.swClosePosition := true
+                    allPositions.positions.set(j ,positionT )
+
+
+                if low[0] <= positionT.highNode - ( positionT.amountCorrectionNode * (freeRisk/100) )
+
+                    // draw_buy(positionT.indexNode_Buy , positionT.indexCorrection_Buy , positionT.amountCorrectionNode_Buy)
+                    positionT.isFreeRisk := true
+                    allPositions.positions.set(j ,positionT )
+
+                // for get Stop Loss
+                if high[0] > positionT.lowCorrectionNode //+ 0.01
+                    if positionT.isFreeRisk
+                        openSell('fr',positionT.amountCorrectionNode)
+                        draw_sell(positionT.indexNode , positionT.indexCorrection , positionT.amountCorrectionNode )
+
+                        IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                        orders.indexNode_FR.push(indexLabel)
+                        positionT.swClosePosition := true
+                        allPositions.positions.set(j ,positionT )
+                    else
+                        openSell('sl',positionT.amountCorrectionNode)
+                        draw_sell(positionT.indexNode , positionT.indexCorrection , positionT.amountCorrectionNode )
+
+                        IndexLable indexLabel = IndexLable.new(positionT.indexNode)
+                        orders.indexNode_SL.push(indexLabel)
+                        positionT.swClosePosition := true
+                        allPositions.positions.set(j ,positionT )
+
+// @function                            check all setuo for entry
+CheckSetup_121() =>
+    if swBackTest_Sell
+        CheckSetup_121_Sell()
+    if swBackTest_Buy
+        CheckSetup_121_Buy()
+
+
+
+// @function                            check all setuo for entry.
+checkSetup() =>
+    // log.info(syminfo.ticker)
+    // if syminfo.ticker == 'XAUSD'
+    //     backTest.commision := 7
+    //     backTest.pipValuePerStandardLot := 10
+    // if swBackTest_121 or swBackTest_1211 or swBackTest_12111
+    CheckSetup_121()
+    // if swBackTest_1211
+    //     CheckSetup_1211()
+
+
+// @function                            init data first start
+// var swFirst = true
+// InitFirst() =>
+//     allPositions.positions.push(Position.new())
+// @function                            Main
+// orderManger()
+if bar_index >= last_bar_index - cNode.settings.startPoint and bar_index <= last_bar_index - cNode.settings.endPoint
+    // InitFirst()
+    // if swFirst == true
+    //     // InitFirst()
+    //     swFirst = false
+    checkSetup()
+
+
+// @function table_size
+table_size(s = 'Normal') =>
+    switch s
+        'Auto' => size.auto
+        'Huge' => size.huge
+        'Large' => size.large
+        'Normal' => size.normal
+        'Small' => size.small
+        => size.tiny
+// @function createTable
+createTable() =>
+    GreenColorCandle = color.green
+    RedColorCandle = color.red
+
+    GreenColor = color.rgb(0, 128, 0)
+    RedColor = color.rgb(222, 23, 56)
+
+    GreenFluorescent = color.rgb(0, 255, 0)
+    RedFluorescent = color.rgb(255, 0, 0)
+    YellowFluroscent = color.rgb(255, 255, 0)
+
+    TransparentColor = color.rgb(0, 0, 0, 100)
+
+    Transparency10 = 10
+    Transparency25 = 25
+    Transparency50 = 50
+    Transparency75 = 75
+    Transparency90 = 90
+
+    // Sym4_BB = Sym4_Trend_BB ? '🔥' : '❔'
+
+
+    // setup_group= '🎨 Dashboard Table Customization'
+    // showdashboard     = input.bool   (defval=true, title='Show Dashboard Table', group=setup_group, inline='dashboard')
+    // dashboardtab_size = input.string (defval='Small', title='Size', group= setup_group, inline='all_in_line', options=['Auto',  'Huge',  'Large', 'Normal', 'Small', 'Tiny'])
+    // string i_tab1Xpos = input.string (defval='right', title='X', group=setup_group, inline='all_in_line', options=['left', 'center', 'right'])
+    // string i_tab1Ypos = input.string (defval='top', title='Y', group=setup_group, inline='all_in_line', options=['top', 'middle', 'bottom'])
+    dashboardtab_size = 'Small'
+    // if showdashboard
+    //     var table tab1 = table.new(position = i_tab1Ypos + '_' + i_tab1Xpos, columns = 7, rows = 100, bgcolor = color.new(color.black, 0), border_color=color.rgb(77, 71, 71), border_width = 1)
+    //     Sym1_DT = '🟩'
+    //     Sym1_PrevDay =  '🟥'
+    //     Sym1_ORB_5min =  '❔'
+    //     Sym1_ORB_Body = '❔'
+    //     Sym1_VWAP = '🟥'
+    //     Sym1_MA_2D = '🟥'
+    var table tab1 = table.new(position = 'top' + '_' + 'right', columns = 7, rows = 100, bgcolor = color.new(color.black, 0), border_color = color.rgb(77, 71, 71), border_width = 1)
+    if true
+        table.cell(tab1, 0, 0, 'Deposit', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 1, 'Profit trade', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 2, 'Winrate 🔥', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 3, 'Drawdown', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 4, 'Long Position(total)', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 5, 'Short Position(total)', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 6, 'SL(total)', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 7, 'TP(total)', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 8, 'FR(total)', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 9, 'Total trades', text_halign = text.align_left, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+
+        table.cell(tab1, 1, 0, str.tostring(backTest.deposit), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 1, str.tostring(backTest.profit), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 2, str.tostring(backTest.winrate), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = #21f35c)
+        table.cell(tab1, 1, 3, str.tostring(backTest.drawdown), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 4, str.tostring(backTest.countBuy), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 5, str.tostring(backTest.countSell), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 6, str.tostring(backTest.countSL), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 7, str.tostring(backTest.countTP), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 8, str.tostring(backTest.countFR), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 1, 9, str.tostring(backTest.countTrades), text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+        //
+
+if bar_index == last_bar_index
+    createTable()
+    drawLables_text(false)
+    // log.info(str.tostring(timenow))
+    // drawLables_buy(showShapeEntryPosition)

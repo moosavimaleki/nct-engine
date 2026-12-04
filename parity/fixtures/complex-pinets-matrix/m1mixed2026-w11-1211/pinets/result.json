@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "traceRows": 3000,
+  "candles": 3000,
+  "seconds": 2.6686803009999998,
+  "sourceSha256": "73a6160c39b5ea36b660a356183d683ea176ec0538629b7e0bc19ed745ad01dd",
+  "candlesSha256": "c52ebe1eaf6f6e2bf21498e0ad4b9d2ee26647bc2ffbb7c7a9587092927be4f2",
+  "pinetsVersion": "0.13.1",
+  "patchedRuntime": false,
+  "usedInlinedLocalLibrary": false,
+  "localImportResolver": true,
+  "nativeTradingViewVerified": false,
+  "peakRssMiB": 389.85546875,
+  "timeframe": "1m"
+}

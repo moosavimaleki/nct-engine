@@ -64,23 +64,16 @@ curl -sS http://127.0.0.1:8080/v1/replay \
 
 ## تطبیق با Pine
 
-مرجع خود فایل Pine است که با کتابخانه‌های محلی در PineTS ۰٫۱۳٫۱ اجرا می‌شود. در تست فقط پیش‌فرض تنظیمات و ثبت وضعیت افزوده شده‌اند. با حالت `numeric_mode: "pinets"` گردکردن نمایشی همان نسخه بازپخش می‌شود. یک لاگ تاریخیِ مستقیم از TradingView نیز با حالت پیش‌فرض `tradingview` مستقل مقایسه شده است. این آزمون‌ها روی کندل‌های بسته‌شده‌اند. برابری اجرای لحظه‌ای داخل کندل باز و همهٔ رفتارهای عددی TradingView از آن‌ها نتیجه نمی‌شود.
+ورودی‌های قیمت، تنظیمات، کد Pine و خروجی مرجع هر آزمون در این مخزن قرار دارند. ماتریس قبلی Complex شامل ۹۶ اجرا روی طلای ۱۰۰رنج و یک‌دقیقه‌ای است. لاگ مستقیم TradingView برای یک پنجرهٔ ۲٬۲۰۳ کندلی Complex، پنج ورود و پنج خروج را پوشش می‌دهد. هر دو مرجع شامل وضعیت نودها به‌ازای هر کندل بسته‌شده‌اند. [راهنمای اجرای مجدد و حدود پوشش](docs/PINE_PARITY.fa.md)
 
 ```bash
 go test -race ./...
 go vet ./...
-python3 parity/compare.py --output parity/results.json
-python3 parity/native.py \
-  ../expert/analysis/ex5lab/benchmarks/nct-native-tradingview-20261106/tradingview-original.csv \
-  parity/native-results.json
-python3 parity/archived.py \
-  ../expert/analysis/ex5lab/queue/benchmarks/nct-pinets-matrix-20261106/run-01 \
-  parity/archived-results.json
+python3 parity/archived.py parity/fixtures/complex-pinets-matrix /tmp/nct-complex-matrix.json
+python3 parity/native.py parity/fixtures/complex-tradingview-native/tradingview-original.csv.gz /tmp/nct-tradingview-native.json
+npm ci --prefix parity/pinets
+python3 parity/compare.py --output /tmp/nct-pinets-fresh.json
 ```
 
-ماتریس تازه شامل ۶۰ اجرا و ۱۵۲٬۵۰۰ مقایسهٔ کندلی روی طلای ۱۰۰رنج، دادهٔ یک‌دقیقه‌ای و مسیر مصنوعی است. در حالت `node`، ۶۱٬۰۰۰ ردیف با جابه‌جایی زمان پایان، حالت لگاریتمی و سیمتری بررسی شد. در حالت `complex`، ۹۱٬۵۰۰ ردیف با پنجره‌ها، الگوها، فیلترهای اصلاح و نسبت، محدودهٔ قیمت، Reward و Free Risk مختلف مقایسه شد. شماره و اندیس نود دقیق و قیمت‌ها با تلورانس مطلق `1e-7` مقایسه شدند. لاگ مستقیم TradingView برای یک پنجرهٔ ۲٬۲۰۳ کندلی `complex`، هر پنج ورود و پنج خروج را هم تأیید کرد.
-
-موتور `complex` با ۹۶ خروجی ذخیره‌شدهٔ دیگر PineTS در ۲۸۸٬۰۰۰ ردیف هم برابر بود. در این بررسی ردیف‌های مرجع از اجرای قبلی PineTS خوانده شدند.
-
-ابزار تطبیق به‌طور پیش‌فرض Pineهای همین مخزن را می‌خواند. داده‌های آزمون و نسخهٔ نصب‌شدهٔ PineTS به‌طور پیش‌فرض در پروژهٔ کناری `expert` هستند و مسیرشان با `--fixtures` و `--pinets` قابل تغییر است. برای استفاده از یک نسخهٔ دیگر از فایل‌های Pine، مسیر پروژهٔ آن را با `--nct2` بدهید. [تطبیق تازه با PineTS](parity/results.json) · [تطبیق لاگ TradingView](parity/native-results.json) · [ماتریس خروجی‌های پیشین PineTS](parity/archived-results.json)
+فرمان `compare.py` با `--quick` نمونه‌های کوچک‌تر را اجرا می‌کند و با `--stress` گپ، دامنهٔ وسیع قیمت و تنظیمات بیشتر را می‌آزماید. برای تولید دوبارهٔ خروجی PineTS ماتریس قبلی، `--rerun-pine` را به فرمان `archived.py` اضافه کنید. [گزارش پایهٔ ۶۰ اجرای تازه](parity/results.json) · [گزارش پایهٔ لاگ TradingView](parity/native-results.json) · [گزارش پایهٔ ماتریس ۹۶‌حالته](parity/archived-results.json)
 

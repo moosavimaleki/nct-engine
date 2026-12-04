@@ -1,3 +1,4 @@
 __pycache__/
 /nct-engine
 /coverage.out
+node_modules/

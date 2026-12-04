@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -22,7 +23,8 @@ SETTING_FIELDS = (
 
 def capture(path):
     bars, entries, exits = {}, [], []
-    with path.open(encoding='utf-8-sig', newline='') as stream:
+    opener=gzip.open if path.suffix=='.gz' else open
+    with opener(path,'rt',encoding='utf-8-sig',newline='') as stream:
         for record in csv.DictReader(stream):
             msg=record['Message']
             for prefix in ('NCT_COMPAT|','NCT_DEBUG_EVENT|'):
@@ -30,7 +32,9 @@ def capture(path):
                     continue
                 row=json.loads(msg.split(prefix,1)[1])
                 if prefix=='NCT_COMPAT|':
-                    bars[row['bar']]=row
+                    prior=bars.setdefault(row['bar'],row)
+                    if prior!=row:
+                        raise ValueError(f"Conflicting rows for bar {row['bar']}")
                 elif row['kind']=='ENTRY':
                     entries.append(row)
                 elif row['kind']=='EXIT':
@@ -40,15 +44,21 @@ def capture(path):
 
 def audit(path, binary):
     rows,entries,exits=capture(path)
+    if not rows:
+        raise ValueError('No NCT_COMPAT rows in the TradingView CSV')
     first,last=min(rows),max(rows)
-    assert sorted(rows)==list(range(first,last+1))
-    settings=dict(zip(SETTING_FIELDS,rows[first]['config'],strict=True))
-    assert settings.pop('commission')==3.5
-    assert rows[first]['last']==last
+    if sorted(rows)!=list(range(first,last+1)):
+        raise ValueError('TradingView CSV is missing bars inside the recorded range')
+    config=rows[first]['config']
+    if any(row['last']!=last or row['config']!=config for row in rows.values()):
+        raise ValueError('TradingView CSV has mixed settings or misses the confirmed chart end')
+    settings=dict(zip(SETTING_FIELDS,config,strict=True))
+    if settings.pop('commission')!=3.5:
+        raise ValueError('TradingView CSV uses a different commission')
     # In this recording the omitted bars are all outside the active window.
     # Two past OHLC rows used by the first examined pivot are present.
-    assert first+2 <= last-settings['start_point']+1
-    assert not rows[first]['up'] and not rows[first]['down']
+    if (first and first+2 > last-settings['start_point']+1) or rows[first]['up'] or rows[first]['down']:
+        raise ValueError('TradingView CSV needs the full active window and its pivot warm-up')
     prefix=dict(zip(('open','high','low','close'),rows[first]['ohlc'],strict=True))
     prefix['time']=round(rows[first]['time']*1000)
     bars=[prefix]*first
@@ -75,8 +85,9 @@ def audit(path, binary):
                       for idx,p in enumerate(final['positions'] or [])]
     expected_exits=[[row[k] for k in ('position','bar','outcome')] for row in exits]
     observed_exits=[[row[k] for k in ('position','bar','kind')] for row in final['exits'] or []]
+    csv_bytes=gzip.decompress(path.read_bytes()) if path.suffix=='.gz' else path.read_bytes()
     return dict(bars=len(actual), differences=mismatches, first_bar=first, last_bar=last,
-                csv_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                csv_sha256=hashlib.sha256(csv_bytes).hexdigest(),
                 entries=len(entries), exits=len(exits),
                 entries_equal=rounded_equal(observed_entries,expected_entries),
                 exits_equal=rounded_equal(observed_exits,expected_exits))

@@ -2,7 +2,7 @@
 
 فایل آماده: [complex-debug.pine](complex-debug.pine).
 
-**تأیید با خروجی خود TradingView، ۶ نوامبر:** CSV ارسال‌شدهٔ کاربر شامل ۲۲۰۳ ردیف کندلی بررسی شد. نودها، موقعیت‌ها، سود نمایشی، هر پنج ورود، هر پنج خروج و چهار نود هر ورود با بازپخش Python یکسان‌اند؛ نتیجه ۵ فروش، ۴ TP و یک SL بود. تنها probe کمکیِ اعداد مرزی اختلاف دارد و برابری عددی سخت‌گیرانه هنوز تأیید نشده است. [گزارش کامل](/home/h-mousavi/Projects/Hamed/expert/analysis/ex5lab/benchmarks/nct-native-tradingview-20261106/RESULTS.fa.md).
+لاگ مستقیم TradingView در ۶ نوامبر، ۲٬۲۰۳ کندل، پنج ورود فروش و پنج خروج با ۴ TP و ۱ SL دارد. بازپخش Go نودها، موقعیت‌ها، سود نمایشی و هر ده رویداد را با این CSV تطبیق داد. [گزارش پایهٔ Go](../parity/native-results.json)
 
 فایل فعلی logger نسخهٔ۲ است: خطای escape حرف r در فرادادهٔ متنی نسخهٔ۱ اصلاح شده است. این خطا OHLC، تنظیمات عددی یا نتیجهٔ معاملاتِ لاگ قبلی را تغییر نداده بود؛ برای این مقایسه به اجرای دوباره نیازی نیست.
 
@@ -14,7 +14,7 @@
 2. Save و Add to chart را روی همان نمودار **BLACKBULL:XAUUSD، رنج 100R** انجام بده. نام آن `nct-3.7.3.3 Complex DEBUG` است.
 3. inputها با تصویر تنظیم شده‌اند: Sell و Buy روشن، الگو ۱۲۱۱، اصلاح آخرین نود ۸۶٪، حداقل عرض ۴ کندل، حداکثر محدوده خاموش، Deposit=100، Risk=1، Reward=1، FR=150، Starting point=2200. End point و Calc Nodes with Simetry را هم با اندیکاتور اصلی تطبیق بده؛ پیش‌فرض آن‌ها ۰ و روشن است.
 4. در گروه **NCT DEBUG**، دو گزینهٔ اول روشن و `Include confirmed realtime bars` خاموش بمانند. برای این مقایسه به اجرای تاریخی یک‌باره نیاز داریم. لاگ realtime اگر روشن شود، ممکن است چند مرز متفاوت نمودار را در یک فایل ثبت کند.
-5. پنل **Pine Logs** را باز و اسکریپت DEBUG را انتخاب کن. متن لاگ‌ها را در فایل متنی ذخیره کن. برای مقایسهٔ کامل، فیلتر فقط ENTRY یا SUMMARY نگذار: هر چهار نوع خط زیر لازم‌اند. اگر فعلاً فقط لاگ کوتاه می‌فرستی، META و تمام EVENTها و SUMMARY را بفرست؛ مقایسهٔ نودها در تک‌تک کندل‌ها به COMPATها هم نیاز دارد.
+5. پنل **Pine Logs** را باز و اسکریپت DEBUG را انتخاب کن. خروجی کامل CSV با ستون‌های `Date` و `Message` را بگیر. همهٔ ردیف‌های `COMPAT` و رویدادهای `ENTRY` و `EXIT` باید در فایل باشند. پیام‌های `META` و `SUMMARY` هم برای ثبت نسخه و بررسی کامل‌بودن لاگ به کار می‌روند.
 
 TradingView برای اجرای تاریخی تا ۱۰هزار پیام نگه می‌دارد. این فایل فقط محدودهٔ محاسبه به‌علاوهٔ دو کندل قبلش را ثبت می‌کند؛ با تنظیم ۲۲۰۰ کندلی معمولاً حدود ۲۲۰۰ خط کندلی، چند خط رویداد و دو خط مشخصات/خلاصه تولید می‌شود. این محدودهٔ لاگ، محدوده یا زمان اجرای شرط‌های معاملاتی را تغییر نمی‌دهد. مرجع: [Pine Logs](https://www.tradingview.com/pine-script-docs/writing/debugging/).
 
@@ -35,27 +35,20 @@ TradingView برای اجرای تاریخی تا ۱۰هزار پیام نگه �
 
 آزمایش اولیهٔ فایل دیباگ در PineTS 0.13.1 با دادهٔ تازهٔ ۶ نوامبر: ۵ فروش، ۴ TP، یک SL، سود نمایشی ۱۰۳ و وین‌ریت ۸۰٪. ده رویداد و چهار نود هر پنج ورود ثبت شد. بعد از دریافت CSV خود TradingView، همین قواعد روی تمام ۲۲۰۳ ردیف ثبت‌شدهٔ آن نیز تأیید شدند؛ این تأیید به تاریخچه و تنظیمات همین نمونه محدود است. اختلاف probe عددی همچنان در گزارش سخت‌گیرانه نگه داشته شده است.
 
-## بازسازی و مقایسهٔ قابل تکرار
+## مقایسهٔ قابل تکرار با Go
 
-دستورات از ریشهٔ `/home/h-mousavi/Projects/Hamed/expert` اجرا می‌شوند:
-
-```bash
-rtk proxy env PYTHONPATH=tools/mavrik-trainer \
-  /home/h-mousavi/.local/share/abf-tools/mavrik-gpu/bin/python \
-  -m mavrik_train.nct_pine_debug \
-  --source analysis/ex5lab/benchmarks/nct-blackbull-tv-difference-20261106/source-legacy-complex.pine \
-  --output /home/h-mousavi/Projects/Hamed/NCT2/pinescript/complex-debug.pine \
-  --legacy --screenshot-defaults
-```
-
-ابزار هم متن ساده و هم CSV رسمی Date/Message را مستقیم می‌خواند. برای فایل CSV ارسال‌شده:
+از ریشهٔ مخزن `nct-go-engine`، نمونهٔ ثبت‌شده را مستقیماً اجرا کن.
 
 ```bash
-rtk proxy env PYTHONPATH=tools/mavrik-trainer \
-  /home/h-mousavi/.local/share/abf-tools/mavrik-gpu/bin/python \
-  -m mavrik_train.nct_pine_replay replay-native \
-  --pine-trace '/home/h-mousavi/Downloads/pine-logs-nct-3.7.3.3 Complex DEBUG.csv' \
-  --output /tmp/complex-native-comparison-01
+python3 parity/native.py \
+  parity/fixtures/complex-tradingview-native/tradingview-original.csv.gz \
+  /tmp/nct-tradingview-native.json
 ```
 
-مسیر خروجی باید تازه باشد. ابزار، input و OHLC خود لاگ را مبنا می‌گیرد، indexهای مطلق نمودار را حفظ می‌کند و لاگ ناقص، مرزهای مخلوط یا نودی که به تاریخ ثبت‌نشده اشاره کند را رد می‌کند. فقط دادهٔ واقعاً ثبت‌شده صادر می‌شود. فایل `report.json` اولین کندل‌های مغایر و نوع اختلاف را نشان می‌دهد؛ کد خروج ۱ یعنی حداقل یک اختلاف باقی مانده است.
+برای مقایسهٔ یک ضبط تازه، مسیر همان CSV را وارد کن.
+
+```bash
+python3 parity/native.py '/path/to/pine-logs.csv' /tmp/nct-tradingview-new.json
+```
+
+ابزار ورودی‌ها و OHLC خود لاگ را مبنا می‌گیرد و اندیس مطلق نمودار را حفظ می‌کند. محدوده باید خود پنجرهٔ محاسبه و کندل‌های لازم پیش از آن را پوشش دهد و تا کندل تأییدشدهٔ آخر نمودار پیوسته باشد. گزارش JSON اندیس کندل و نام فیلدهای مغایر را نشان می‌دهد. کد خروج ۱ یعنی اختلاف در کندل‌ها، ورودها یا خروج‌ها. [راهنمای آزمون‌های Pine](../docs/PINE_PARITY.fa.md)

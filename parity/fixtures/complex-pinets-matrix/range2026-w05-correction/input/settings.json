@@ -1,0 +1,50 @@
+{
+  "start_point": 3000,
+  "end_point": 0,
+  "symmetry": true,
+  "pattern": 8888,
+  "buy": true,
+  "sell": true,
+  "correction_enabled": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "correction_percent": [
+    50.0,
+    50.0,
+    50.0,
+    50.0,
+    50.0,
+    50.0,
+    50.0
+  ],
+  "min_candles": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "ratio_before": false,
+  "ratio_before_percent": 40.0,
+  "ratio_last": false,
+  "ratio_last_percent": 50.0,
+  "advanced": false,
+  "advanced_rules": "",
+  "symmetry_filter": false,
+  "sharp": false,
+  "max_span_enabled": false,
+  "max_span": 20.0,
+  "deposit": 100.0,
+  "risk": 1.0,
+  "free_risk": 100.0,
+  "reward": 1.0,
+  "commission": 3.5
+}

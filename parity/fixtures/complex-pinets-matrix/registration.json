@@ -1,0 +1,22 @@
+{
+  "purpose": "Find PineTS/Python discrepancies across dispersed3000 native-bar historical windows in100R and M1 multi-year XAUUSD",
+  "chart_bars": 3000,
+  "sources": [
+    {"name":"range2026","timeframe":"100R","windows":12,"path":"analysis/ex5lab/queue/benchmarks/mavrik-ml-20261101/nct-source-100r-01/2026.parquet"},
+    {"name":"m1mixed2026","timeframe":"1m","windows":12,"path":"analysis/ex5lab/queue/benchmarks/mavrik-nct-labels-20261103/source-m1-01/2026.parquet"},
+    {"name":"m1blackbull2024","timeframe":"1m","windows":4,"path":"/home/h-mousavi/Projects/Hamed/NCT2/data/storage/tradingview/BLACKBULL/1m/XAUUSD/2024.parquet"},
+    {"name":"m1blackbull2025","timeframe":"1m","windows":4,"path":"/home/h-mousavi/Projects/Hamed/NCT2/data/storage/tradingview/BLACKBULL/1m/XAUUSD/2025.parquet"}
+  ],
+  "window_selection":"Deterministic evenly spaced non-overlapping3000-row windows within each source; final unconfirmed candle excluded; no cherry-picking after seeing outputs",
+  "profiles_per_window":3,
+  "profiles":"Pine defaults with start3000;1211 preset with83percent/15bar third node; wildcard8888 rotating unrestricted/symmetry/custom-ratio/sharp/legacy-ratio/correction filters. Counter symmetry on, sell and buy enabled. Dense wildcard freeRisk100 to exercise exit ordering.",
+  "expected_cases":96,
+  "expected_candle_comparisons":288000,
+  "all_candles_processed":true,
+  "runtime":"Pinned unpatched pinets0.13.1 npm; original complex.pine import mapped to exact supplied local library",
+  "comparison":"Every bar: OHLC,time,lastindex,settings,ordered nodes,ordered positions,TP/SL/FRcounts,displayprofit,numericalprobe; tolerance1e-7 for trace numbers, bool type exact",
+  "known_probe_difference":"PineTS equality tolerance/round precision differ from Python documented semantics. Keep strict failures; do not suppress probe or profit differences.",
+  "action_on_failure":"Store first original values for each differing field; inspect first structural/position discrepancy; fix reproducible port errors and rerun affected cases; preserve pre-fix evidence",
+  "native_tradingview_verified":false,
+  "resources":"Sequential Python+Node, nice10, Node heap4GiB, no parallel matrix or GPU; expected under12wallminutes and under1GiB disk;120second timeout per case"
+}

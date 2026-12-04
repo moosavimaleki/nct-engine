@@ -1,0 +1,811 @@
+// © xzbnm
+//@version=6
+// @description TODO: add library description he re
+library("nLib_Range_ex_2_developer", overlay = true)
+
+//#region ———————————————————— Library types and functions
+
+// @type                                Provides calculation and display properties to `NDS` objects.
+    // @field startPointTemp                The minimum percentage deviation from a point before the `NDS` changes direction.
+    // @field endPoint                      The number of bars required for pivot detection.
+    // @field showDetails                   The color of each line drawn by the `NDS`.
+    // @field swCalcSimetry                 A condition allowing a line to connect the most recent pivot with the current close.
+    // @field text_node_size                A condition to display the pivot price in the pivot label.
+    // @field c2 , c2. ...                  A condition to display the cumulative volume for the pivot segment in the pivot label.
+    // @field draw                          A condition to determine whether the `NDS` displays lines and labels.
+export type Settings
+    int    startPoint = 16
+    int    endPoint = 9
+    bool   swCalcSimetry = true
+	string text_node_size = "Normal"
+	color  c1 = color.white
+	color  c2 = color.yellow
+	color  c3 = color.aqua
+	color  c4 = color.lime
+	color  c5 = color.orange
+	color  c6 = color.fuchsia
+	color  c7 = color.blue
+	color  c8 = color.red
+    bool   draw = true
+// @type                                Represents a significant level that indicates directional movement or potential support and resistance.
+    // @field ln                            A `line` object connecting the `start` and `end` chart points.
+    // @field lb                            A `label` object to display pivot values.
+    // @field isHigh                        A condition to determine whether the pivot is a pivot high.
+    // @field vol                           The cumulative volume for the pivot segment.
+    // @field start                         A `chart.point` object representing the coordinates of the previous point.
+    // @field end                           A `chart.point` object representing the coordinate of the current point.
+export type Node
+    int     indexPreNode
+    int     indexNode
+    int     indexCorrection
+    int     numberNode
+    float   lowPreNode
+    float   highNode
+    float   lowCorrection
+    float   amountCorrection
+
+// @type                                Represents a significant level that indicates directional movement or potential support and resistance.
+// @field labelColor                           A `chart.point` object representing the coordinate of the current point.
+export type Color
+    color   labelColor
+// @type                                An object to maintain a Zig Zag's settings, pivots, and cumulative volume.
+    // @field settings                      A `Settings` object to provide calculation and display properties.
+    // @field nodes                         An array of `Pivot` objects.
+    // @field i                             The volume sum for the current `Pivot` object's line segment.
+    // @field k                             A `Pivot` object used to project a line from the last pivot point to the current bar.
+export type NDS
+    Settings     settings
+
+    array<Node>  nodes // just delete
+    array<Node>  nodesUp
+    array<Node>  nodesDown
+    array<Color> colors
+    string       lowerTimeframe = '1'
+    bool         swFirst = true
+    int          i = 0
+    int          j = 0
+    int          k = 0
+
+    float        priceLowestCandle    = 999999
+    int          indexLowestCandle    = 0
+
+    float        priceHighestCandle    = 0.0
+    int          indexHighestCandle    = 0
+
+    bool         isTimeframe_Range = true
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object.
+method logNode(series NDS this ,int i= -1 ,string mode = 'new') =>
+    // for i = 0 to this.nodesUp.size() -1
+        //     this.logNode(-1 ,'new')
+    if i == -1
+        t = this.nodesUp.last()
+        log.info(mode+' __ indexPreNode: '+str.tostring(t.indexPreNode)+  ' indexNode: '+str.tostring(t.indexNode)+' indexCorrection: '+str.tostring(t.indexCorrection)+' numberNode: '+str.tostring(t.numberNode)+' lowPreNode: '+str.tostring(t.lowPreNode)+' highCorrection: '+str.tostring(t.highNode)+' lowCorrection: '+str.tostring(t.lowCorrection)+' amountCorrection: '+str.tostring(t.amountCorrection) )
+    else
+        t = this.nodesUp.get(i)
+        log.info(mode+' __ indexPreNode: '+str.tostring(t.indexPreNode)+  ' indexNode: '+str.tostring(t.indexNode)+' indexCorrection: '+str.tostring(t.indexCorrection)+' numberNode: '+str.tostring(t.numberNode)+' lowPreNode: '+str.tostring(t.lowPreNode)+' highCorrection: '+str.tostring(t.highNode)+' lowCorrection: '+str.tostring(t.lowCorrection)+' amountCorrection: '+str.tostring(t.amountCorrection) )
+
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object.
+// method setNode(series NDS this ,int indexPreNode ,int indexNode ,int indexCorrection ,int numberNode ,float amountCorrection ,float highCorrection ,float lowCorrection ,string mode) =>
+    //     Node node = Node.new(indexPreNode ,indexNode ,indexCorrection ,numberNode ,amountCorrection ,highCorrection ,lowCorrection )
+    //     this.nodes.push(node)
+    //     this.k := this.k + 1
+    //     // this.logNode(-1 ,'new')
+    // // @function                            Check trend is up or down.
+    // // @param this                          (series NDS) A `NDS` object.
+    // method updateNode(series NDS this ,int i ,int indexPreNode ,int indexNode ,int indexCorrection ,int numberNode ,float amountCorrection ,float highCorrection ,float lowCorrection ,string mode) =>
+    //     Node node = Node.new(indexPreNode ,indexNode ,indexCorrection ,numberNode ,amountCorrection ,highCorrection ,lowCorrection  )
+    //     this.nodes.set(i , node)
+    //     // this.logNode(i ,'update')
+
+method CalcSimmetryNodesDown(series NDS this) =>
+    sizeNodes =  this.nodesDown.size()
+
+    output = false
+	if sizeNodes >= 4
+		i = sizeNodes - 1
+        node          = this.nodesDown.get(i  )
+        preNode       = this.nodesDown.get(i-1)
+        prePreNode    = this.nodesDown.get(i-2)
+        prePrePreNode = this.nodesDown.get(i-3)
+
+        if prePreNode.numberNode == 2
+
+            if node.amountCorrection >= prePreNode.amountCorrection
+
+                amountSymmetry = prePrePreNode.lowPreNode - prePreNode.highNode
+                minPrice       = prePreNode.lowCorrection - amountSymmetry
+
+                if node.highNode <= minPrice
+                    output := true
+
+    output
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object
+method sortNodesDownTrend(series NDS this) =>
+	i =  this.nodesDown.size() - 1
+	sw = false
+
+	if this.nodesDown.size()  > 0
+		sw := true
+
+    while sw
+
+        node = this.nodesDown.get(i)
+
+        if this.nodesDown.size() <= 1
+            if node.lowCorrection >= node.lowPreNode
+                this.nodesDown.remove(0)
+            break
+        // if i == this.nodesDown.size()  or this.nodesDown.size() <= 1
+        // if this.nodesDown.size() <= 1
+        //     break
+
+
+        preNode = this.nodesDown.get( i - 1 )
+
+        if node.lowCorrection < preNode.lowCorrection
+
+            if node.amountCorrection < preNode.amountCorrection
+                node.numberNode := 1
+                this.nodesDown.set(i , node )
+				break
+
+            if node.amountCorrection >= preNode.amountCorrection
+
+                if preNode.numberNode == 1
+                    if this.settings.swCalcSimetry == true
+                        isSymmetry = this.CalcSimmetryNodesDown()
+                        if isSymmetry
+                            prePrePreNode      = this.nodesDown.get( i - 3 )
+                            node.indexPreNode := prePrePreNode.indexPreNode
+                            node.lowPreNode   := prePrePreNode.lowPreNode
+                            node.numberNode   := 1
+
+                            this.nodesDown.set(i , node)
+                            this.nodesDown.remove(i - 1)
+                            this.nodesDown.remove(i - 2)
+                            this.nodesDown.remove(i - 3)
+                            i := i - 3
+                            continue
+
+                    node.numberNode := 2
+                    this.nodesDown.set(i , node )
+					break
+
+                if preNode.numberNode == 2
+                    node.indexPreNode := this.nodesDown.get( i - 2 ).indexPreNode
+                    node.lowPreNode := this.nodesDown.get( i - 2 ).lowPreNode
+                    node.numberNode   := 1
+
+                    this.nodesDown.set(i , node )
+                    this.nodesDown.remove(i - 1)
+                    this.nodesDown.remove(i - 2)
+                    i := i - 2
+                    continue
+
+        else if node.lowCorrection >= preNode.lowCorrection
+            if node.highNode > preNode.highNode
+                if node.lowCorrection > preNode.lowCorrection
+                    node.indexPreNode     := preNode.indexPreNode
+                    node.indexNode        := preNode.indexNode
+                    node.highNode         := preNode.highNode
+                    node.lowPreNode       := preNode.lowPreNode
+                    node.amountCorrection := node.lowCorrection - node.highNode
+                    node.numberNode       := preNode.numberNode
+
+                    this.nodesDown.set( i , node )
+                    this.nodesDown.remove( i - 1 )
+                    i := i - 1
+                    continue
+                else if node.lowCorrection == preNode.lowCorrection
+                    node.numberNode       := 1
+                    this.nodesDown.set( i , node )
+                    break
+
+            if node.highNode <= preNode.highNode
+                if preNode.numberNode == 1
+                    if node.lowCorrection > preNode.lowCorrection
+                        node.numberNode      := 1
+                        node.indexPreNode    := preNode.indexPreNode
+                        node.lowPreNode      := preNode.lowPreNode
+                        this.nodesDown.set(i , node )
+                        this.nodesDown.remove( i - 1 )
+                        i := i - 1
+                        continue
+                    else if node.lowCorrection == preNode.lowCorrection
+                        node.numberNode       := 2
+                        this.nodesDown.set( i , node )
+                        break
+
+                if preNode.numberNode == 2
+                    node.indexPreNode := this.nodesDown.get( i - 2 ).indexPreNode
+                    node.lowPreNode   := this.nodesDown.get( i - 2 ).lowPreNode
+                    node.numberNode   := 1
+
+                    this.nodesDown.set(i , node )
+                    this.nodesDown.remove(i - 1)
+                    this.nodesDown.remove(i - 2)
+                    i := i - 2
+                    continue
+
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object.
+method findNodesDownTrend(series NDS this) =>
+
+    if low[1] <= low[2] and low[1] <= low[0] //  UP Node ex: /\
+        isBug_1  = false
+        if open[1] <= close[1] and this.nodesDown.size() > 0
+            nodeTest = this.nodesDown.last()
+            // log.info('======== ========')
+            // log.info(str.tostring(nodeTest.lowCorrection))
+            // log.info(str.tostring(low[1]))
+            if nodeTest.lowCorrection == high[1]
+                isBug_1 := true
+                // log.info('isBug_1')
+                // log.info(str.tostring(low [bar_index - this.indexLowestCandle]))
+                // log.info(str.tostring(low[1]))
+
+        if isBug_1 == false
+            numberNode		 = 1
+            indexPreNode     = this.indexHighestCandle
+            indexNode        = bar_index - 1
+            indexCorrection  = bar_index
+
+            lowPreNode       = high [bar_index - indexPreNode]
+            highNode         = low  [1]
+            lowCorrection    = high [0]
+            amountCorrection = lowCorrection - highNode
+
+
+            if this.nodesDown.size() > 0
+                indexPreNode     := this.nodesDown.last().indexCorrection
+                lowPreNode       := high [bar_index - indexPreNode]
+
+            Node node = Node.new(indexPreNode ,indexNode ,indexCorrection ,numberNode ,lowPreNode  ,highNode ,lowCorrection ,amountCorrection )
+            this.nodesDown.push(node)
+            // this.logNode()
+            this.sortNodesDownTrend()
+
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object
+method CalcSimmetryNodesUp(series NDS this) =>
+    sizeNodes =  this.nodesUp.size()
+
+    output = false
+	if sizeNodes >= 4
+		i = sizeNodes - 1
+        node          = this.nodesUp.get(i  )
+        preNode       = this.nodesUp.get(i-1)
+        prePreNode    = this.nodesUp.get(i-2)
+        prePrePreNode = this.nodesUp.get(i-3)
+
+        if prePreNode.numberNode == 2
+
+            if node.amountCorrection >= prePreNode.amountCorrection
+
+                amountSymmetry = prePreNode.highNode      - prePrePreNode.lowPreNode
+                maxPrice       = prePreNode.lowCorrection + amountSymmetry
+
+                if node.highNode >= maxPrice
+                    output := true
+
+    output
+
+method sortNodesUpTrend(series NDS this) =>
+	i =  this.nodesUp.size() - 1
+	sw = false
+
+	if this.nodesUp.size()  > 0
+		sw := true
+
+    while sw
+
+        node = this.nodesUp.get(i)
+
+        if this.nodesUp.size() <= 1
+            if node.lowCorrection <= node.lowPreNode
+                this.nodesUp.remove(0)
+            break
+
+        // if i == this.nodesUp.size()  or this.nodesUp.size() <= 1
+        // if this.nodesUp.size() <= 1
+        //     break
+
+
+        preNode = this.nodesUp.get( i - 1 )
+
+        if node.lowCorrection > preNode.lowCorrection
+
+            if node.amountCorrection < preNode.amountCorrection
+                node.numberNode := 1
+                this.nodesUp.set(i , node )
+                // i := i + 1
+				break
+
+            if node.amountCorrection >= preNode.amountCorrection
+
+                if preNode.numberNode == 1
+                    if this.settings.swCalcSimetry == true
+                        isSymmetry = this.CalcSimmetryNodesUp()
+                        if isSymmetry
+                            prePrePreNode      = this.nodesUp.get( i - 3 )
+                            node.indexPreNode := prePrePreNode.indexPreNode
+                            node.lowPreNode   := prePrePreNode.lowPreNode
+                            node.numberNode   := 1
+
+                            this.nodesUp.set(i , node)
+                            this.nodesUp.remove(i - 1)
+                            this.nodesUp.remove(i - 2)
+                            this.nodesUp.remove(i - 3)
+                            i := i - 3
+                            continue
+
+
+                    node.numberNode := 2
+                    this.nodesUp.set(i , node )
+                    // i := i + 1
+					break
+
+                if preNode.numberNode == 2
+                    node.indexPreNode := this.nodesUp.get( i - 2 ).indexPreNode
+                    node.lowPreNode := this.nodesUp.get( i - 2 ).lowPreNode
+                    node.numberNode   := 1
+
+                    this.nodesUp.set(i , node )
+                    this.nodesUp.remove(i - 1)
+                    this.nodesUp.remove(i - 2)
+                    i := i - 2
+                    continue
+
+        else if node.lowCorrection <= preNode.lowCorrection
+            if node.highNode < preNode.highNode
+                if node.lowCorrection < preNode.lowCorrection
+                    node.indexPreNode     := preNode.indexPreNode
+                    node.indexNode        := preNode.indexNode
+                    node.highNode         := preNode.highNode
+                    node.lowPreNode       := preNode.lowPreNode
+                    node.amountCorrection := node.highNode - node.lowCorrection
+                    node.numberNode       := preNode.numberNode
+
+                    this.nodesUp.set( i , node )
+                    this.nodesUp.remove( i - 1 )
+                    i := i - 1
+                    continue
+                else if node.lowCorrection == preNode.lowCorrection
+                    node.numberNode       := 1
+
+                    this.nodesUp.set( i , node )
+                    break
+
+            if node.highNode >= preNode.highNode
+                if preNode.numberNode == 1
+                    if node.lowCorrection < preNode.lowCorrection
+                        node.numberNode      := 1
+                        node.indexPreNode    := preNode.indexPreNode
+                        node.lowPreNode      := preNode.lowPreNode
+                        this.nodesUp.set(i , node )
+                        this.nodesUp.remove( i - 1 )
+                        i := i - 1
+                        continue
+                    else if node.lowCorrection == preNode.lowCorrection
+                        node.numberNode       := 2
+                        this.nodesUp.set( i , node )
+                        break
+
+                if preNode.numberNode == 2
+                    node.indexPreNode := this.nodesUp.get( i - 2 ).indexPreNode
+                    node.lowPreNode   := this.nodesUp.get( i - 2 ).lowPreNode
+                    node.numberNode   := 1
+
+                    this.nodesUp.set(i , node )
+                    this.nodesUp.remove(i - 1)
+                    this.nodesUp.remove(i - 2)
+                    i := i - 2
+                    continue
+
+	  //
+// @function                            Check trend is up or down.
+// @param this                          (series NDS) A `NDS` object
+method findNodesUpTrend(series NDS this ) =>
+
+    if high[1] >= high[2] and high[1] >= high[0] // up candle
+        isBug_1  = false
+        if open[1] >= close[1] and this.nodesUp.size() > 0
+            nodeTest = this.nodesUp.last()
+            // log.info('======== ========')
+            // log.info(str.tostring(nodeTest.lowCorrection))
+            // log.info(str.tostring(low[1]))
+            // if nodeTest.lowCorrection == low[1]
+            //     isBug_1 := true
+                // log.info('isBug_1')
+                // log.info(str.tostring(low [bar_index - this.indexLowestCandle]))
+                // log.info(str.tostring(low[1]))
+
+        if isBug_1 == false
+            numberNode		 = 1
+            indexPreNode     = this.indexLowestCandle
+            indexNode        = bar_index - 1
+            indexCorrection  = bar_index
+            lowCorrection    = low [0]
+            if open[1] > close[1]
+                if low[1] < low[0]
+                    indexCorrection  := bar_index - 1
+                    lowCorrection    := low [1]
+
+            lowPreNode       = low [bar_index - indexPreNode]
+            highNode         = high[1]
+            amountCorrection = highNode - lowCorrection
+            // log.info('lowCorrection')
+            // log.info(str.tostring(lowCorrection))
+
+            if this.nodesUp.size() > 0
+                indexPreNode     := this.nodesUp.last().indexCorrection
+                lowPreNode       := low [bar_index - indexPreNode]
+
+            Node node = Node.new(indexPreNode ,indexNode ,indexCorrection ,numberNode ,lowPreNode  ,highNode ,lowCorrection ,amountCorrection )
+            this.nodesUp.push(node)
+            // this.logNode()
+            this.sortNodesUpTrend()
+
+
+//#region ————————————————————
+
+// @function                            Remove all Labels in chart.
+removeLabels_Lines() =>
+    a_allLabels = label.all
+    if array.size(a_allLabels) > 0
+        for i = 0 to array.size(a_allLabels) - 1
+            label.delete(array.get(a_allLabels, i))
+
+    a_allLines  = line.all
+    if array.size(a_allLines) > 0
+        for i = 0 to array.size(a_allLines) - 1
+            line.delete(array.get(a_allLines, i))
+// @function                            Remove all Labels in chart.
+// @param this                          (series NDS) A `NDS` object.
+method initColor(series NDS this) =>
+    Color c =Color.new(this.settings.c1)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c2)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c3)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c4)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c5)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c6)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c7)
+    this.colors.push(c)
+
+    c := Color.new(this.settings.c8)
+    this.colors.push(c)
+
+// @param x TODO: add parameter x description here
+// @returns TODO: add what function returns
+export table_size(string s) =>
+    switch s
+        'Auto'   => size.auto
+        'Huge'   => size.huge
+        'Large'  => size.large
+        'Normal' => size.normal
+        'Small'  => size.small
+        => size.tiny
+// @param x TODO: add parameter x description here
+// @returns TODO: add what function returns
+export createTable() =>
+    GreenColorCandle = color.green
+    RedColorCandle = color.red
+
+    GreenColor = color.rgb(0, 128, 0)
+    RedColor = color.rgb(222, 23, 56)
+
+    GreenFluorescent = color.rgb(0, 255, 0)
+    RedFluorescent = color.rgb(255, 0, 0)
+    YellowFluroscent = color.rgb(255, 255, 0)
+
+    TransparentColor = color.rgb(0, 0, 0, 100)
+
+    Transparency10 = 10
+    Transparency25 = 25
+    Transparency50 = 50
+    Transparency75 = 75
+    Transparency90 = 90
+
+    // Sym4_BB = Sym4_Trend_BB ? '🔥' : '❔'
+
+    // Get Table Size
+
+
+    // setup_group= '🎨 Dashboard Table Customization'
+    // showdashboard     = input.bool   (defval=true, title='Show Dashboard Table', group=setup_group, inline='dashboard')
+    // dashboardtab_size = input.string (defval='Small', title='Size', group= setup_group, inline='all_in_line', options=['Auto',  'Huge',  'Large', 'Normal', 'Small', 'Tiny'])
+    // string i_tab1Xpos = input.string (defval='right', title='X', group=setup_group, inline='all_in_line', options=['left', 'center', 'right'])
+    // string i_tab1Ypos = input.string (defval='top', title='Y', group=setup_group, inline='all_in_line', options=['top', 'middle', 'bottom'])
+    dashboardtab_size = 'Small'
+    // if showdashboard
+    //     var table tab1 = table.new(position = i_tab1Ypos + '_' + i_tab1Xpos, columns = 7, rows = 100, bgcolor = color.new(color.black, 0), border_color=color.rgb(77, 71, 71), border_width = 1)
+    //     Sym1_DT = '🟩'
+    //     Sym1_PrevDay =  '🟥'
+    //     Sym1_ORB_5min =  '❔'
+    //     Sym1_ORB_Body = '❔'
+    //     Sym1_VWAP = '🟥'
+    //     Sym1_MA_2D = '🟥'
+    var table tab1 = table.new(position = 'top' + '_' + 'right', columns = 7, rows = 100, bgcolor = color.new(color.black, 0), border_color=color.rgb(77, 71, 71), border_width = 1)
+    if true
+        table.cell(tab1, 0, 0, 'Nodal Counting Trading', text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = color.rgb(37, 39, 47, 58), text_color = color.rgb(255, 255, 255))
+        table.cell(tab1, 0, 1, '@nodalcountingtradinggroup', text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+        table.cell(tab1, 0, 2, '@nct_auto', text_halign = text.align_center, text_size = table_size(dashboardtab_size), bgcolor = #161a25, text_color = #00d0ff8f)
+
+        // table.cell(tab1, 0, 1, '1 12 12', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        //  table.cell(tab1, 1, 1, Sym1_DT, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+
+
+        // table.cell(tab1, 0, 2, '12 12', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        // table.cell(tab1, 1, 2, Sym1_PrevDay, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+
+
+        // table.cell(tab1, 0, 3, '1 2 1 2', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        // table.cell(tab1, 1, 3, Sym1_ORB_5min, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+
+
+        // table.cell(tab1, 0, 4, '1 12 12 12', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        // table.cell(tab1, 1, 4, Sym1_ORB_Body, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+
+        // table.cell(tab1, 0, 5, '1 12 12 12 12 12', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        // table.cell(tab1, 1, 5, Sym1_VWAP, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+
+
+        // table.cell(tab1, 0, 6, '...', text_halign = text.align_left, text_size = table_size(dashboardtab_size), text_color = color.white)
+        // table.cell(tab1, 1, 6, Sym1_MA_2D, text_halign = text.align_center, text_size = table_size(dashboardtab_size), text_color = color.white)
+//
+export text_node_size(string s) =>
+    switch s
+        'Auto'   => size.auto
+        'Huge'   => size.huge
+        'Large'  => size.large
+        'Normal' => size.normal
+        'Small'  => size.small
+        => size.tiny
+// @function                            Remove all Labels in chart.
+// @param this                          (series NDS) A `NDS` object.
+method drawingNumberNodes(series NDS this ,bool swUptrendType = true) =>
+
+
+    var locText = yloc.belowbar
+    if swUptrendType
+        locText := yloc.abovebar
+        this.nodes := this.nodesUp
+    else
+        this.nodes := this.nodesDown
+
+    text_node_size = this.settings.text_node_size
+    indexColor = 0
+
+    countNodes = this.nodes.size()
+    // log.info('i swDraw : '+str.tostring(swDraw))
+
+    // if swUptrendType == false
+    //     locText := yloc.belowbar
+
+    if countNodes > 0
+        for i= 0 to countNodes - 1
+            // locText := yloc.belowbar
+
+            node = this.nodes.get(i)
+            index = node.indexNode
+            numberNode  = node.numberNode
+            textColor = this.colors.get(indexColor).labelColor
+            string newText = str.tostring(numberNode)
+            if i > 0
+                if this.nodes.get(i - 1).indexNode == index
+                    newText := '     '+ newText
+
+            // log.info('bar_index : '+str.tostring(bar_index))
+            // log.info('bar_index - index : '+str.tostring(bar_index - index))
+            label.new(x = index,y = na,text = newText,  yloc =  locText, style = label.style_none, textcolor = textColor, size = text_node_size(text_node_size))
+
+            if i == countNodes - 1
+                break
+            nextNumberNode = this.nodes.get(i+1).numberNode
+            if nextNumberNode == 1
+                indexColor := indexColor + 1
+            if  indexColor == 8
+                indexColor := 1
+
+
+// @function                            Remove all Labels in chart.
+// @param this                          (series NDS) A `NDS` object.
+method drawingLineNodes(series NDS this) =>
+
+    indexColor = 0
+    sizeNodesUp = this.nodesUp.size()
+    lineWidth  = 2
+
+    if sizeNodesUp > 0
+        for i= 0 to sizeNodesUp - 1
+            node = this.nodesUp.get(i)
+            lineColor = this.colors.get(indexColor).labelColor
+            //@variable The `chart.point` for the start of the line. Contains `index` and `time` information.
+            firstPoint  = chart.point.from_index(node.indexPreNode ,node.lowPreNode)
+            secondPoint = chart.point.from_index(node.indexNode    ,node.highNode)
+            thirdPoint  = chart.point.from_index(node.indexCorrection ,node.lowCorrection)
+            // // Draw a basic  line with a `width` of 5 connecting the `firstPoint` to the `secondPoint`.
+            // // This line uses the `index` field from each point for its x-coordinates.
+            line.new(firstPoint, secondPoint ,color = lineColor  ,width = lineWidth )
+            line.new(secondPoint, thirdPoint ,color = lineColor ,width = lineWidth )
+            if i == sizeNodesUp - 1
+                break
+            nextNumberNode = this.nodesUp.get(i+1).numberNode
+            if nextNumberNode == 1
+                indexColor := indexColor + 1
+            if  indexColor == 8
+                indexColor := 1
+
+//#endregion
+
+
+// @function                            Remove all Labels in chart.
+// @param this                          (series NDS) A `NDS` object.
+export method initFirst(series NDS this) =>
+
+    if this.swFirst == true
+        // chaeck is range candle
+        if high - low == 10 * syminfo.mintick or high - low == 100 * syminfo.mintick or high - low == 1000 * syminfo.mintick
+            log.info('RangeCandles')
+            this.isTimeframe_Range := true
+
+        // log.info(str.tostring(low[0]))
+        removeLabels_Lines()
+        this.i := 0
+        this.j := this.settings.endPoint - 1
+        if this.j == -1
+            this.j := 0
+
+        // this.sortDataLowerTimeframe()
+        // this.setModeDataLowerTimeframe()
+
+        this.initColor()
+        createTable()
+        this.swFirst := false
+// @function                             Updates a `NDS` objects with new pivots, volume, lines, and labels.
+// @param this                          (series NDS) A `NDS` object.
+export method update(series NDS this) =>
+
+    //         this.initFirst()
+    min = last_bar_index - this.settings.startPoint
+    max = last_bar_index - this.settings.endPoint + 1
+    if bar_index > min and bar_index <= max
+        // log.info('                                                     ')
+        // log.info(str.tostring(low[0]))
+        this.initFirst()
+        ////////////////////////
+        //@ Up Trend Counting
+        if low[0] < this.priceLowestCandle  // for set lowPreNode
+            this.priceLowestCandle := low[0]
+            this.indexLowestCandle := bar_index
+
+        sizeNodesUp   = this.nodesUp.size()
+
+        if sizeNodesUp == 0
+
+            if bar_index > 1  // for fix bug first candles is null
+                this.findNodesUpTrend()
+                //
+        else if sizeNodesUp > 0
+
+            // for i = 0 to this.nodesUp.size() -1
+            // if low[0] ==  3267.22
+                // log.info("Uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuup")
+                // this.logNode(-1 ,'new')
+
+            node = this.nodesUp.last()
+
+            if high[1] >= high[2] and high[1] >= high[0] //  UP Node ex: /\
+                this.findNodesUpTrend()
+            else if low[0] <= node.lowCorrection
+                // log.info(str.)
+                node.lowCorrection    := low[0]
+                node.indexCorrection  := bar_index
+                node.amountCorrection := node.highNode - node.lowCorrection
+                // log.info(str.tostring(node.amountCorrection))
+                this.nodesUp.set(sizeNodesUp-1 ,node )
+                this.sortNodesUpTrend()
+
+
+        ////////////////////////
+        //@ Down Trend Counting
+        if high[0] > this.priceHighestCandle  // for set lowPreNode
+            this.priceHighestCandle := high[0]
+            this.indexHighestCandle := bar_index
+
+        sizeNodesDown = this.nodesDown.size()
+
+        if sizeNodesDown == 0
+            if bar_index > 1  // for fix bug first candles is null
+                this.findNodesDownTrend()
+        else if sizeNodesDown > 0
+            // log.info("doooooooooooooooooooooooooooooooooooooown")
+            // for i = 0 to this.nodesUp.size() -1
+            //     this.logNode(-1 ,'new')
+            node = this.nodesDown.last()
+            if low[1] <= low[2] and low[1] <= low[0] //  UP Node ex: /\
+                this.findNodesDownTrend()
+            else if high[0] >= node.lowCorrection
+                // log.info(str.)
+                node.lowCorrection    := high[0]
+                node.indexCorrection  := bar_index
+                node.amountCorrection :=  node.lowCorrection - node.highNode
+                // log.info(str.tostring(node.amountCorrection))
+                this.nodesDown.set(sizeNodesDown-1 ,node )
+                this.sortNodesDownTrend()
+
+
+
+
+    if bar_index == last_bar_index
+        removeLabels_Lines()
+        if  this.nodesUp.size() > 0
+            this.drawingNumberNodes(true)
+        if  this.nodesDown.size() > 0
+            this.drawingNumberNodes(false)
+        // this.drawingLineNodes()
+        // log.info('----------------------')
+        // for i = 0 to this.nodesUp.size() -1
+        //     this.logNode(i)
+    // if bar_index >= last_bar_index
+
+// @function                            Instantiates a new `NDS` object with optional `settings`.
+    //                                      If no `settings` are provided, creates a `NDS` object with default settings.
+    // @param settings                      (series Settings) A `Settings` object.
+    // @returns                             (NDS) A new `NDS` instance.
+export newInstance(series Settings settings = na) =>
+    NDS result = NDS.new(na(settings) ? Settings.new() : settings, array.new<Node>(), array.new<Node>(), array.new<Node>(), swFirst = true,colors = array.new<Color>())
+    result
+//#endregion
+
+//#region ———————————————————— Example Code
+var GRP2 = " "
+var startPoint = input.int(2200,'starting point' ,inline = "12", group = GRP2,tooltip = "0 - 5000") // start point of trend
+endPoint = input.int(0,'end point' ,inline = "12", group = GRP2)  // end point of trend
+
+var GRP1 = "  "
+swCalcSimetry =input.bool(true,'Simetry calc 2 set 12' ,group = GRP1,inline = "11",tooltip = "Calc Nodes with Simetry")
+var GRP3 = "   "
+
+c1 = input.color(defval = color.white ,inline = "13", group = GRP3)
+c2 = input.color(defval = color.yellow ,inline = "13", group = GRP3)
+c3 = input.color(defval = color.aqua ,inline = "13", group = GRP3)
+c4 = input.color(defval = color.lime ,inline = "13", group = GRP3)
+text_node_size = input.string (defval='Normal', title='Size', group= GRP3, inline='13', options=['Auto',  'Huge',  'Large', 'Normal', 'Small', 'Tiny'])
+c5 = input.color(defval = color.orange ,inline = "14", group = GRP3)
+c6 = input.color(defval = color.fuchsia ,inline = "14", group = GRP3)
+c7 = input.color(defval = color.blue ,inline = "14", group = GRP3)
+c8 = input.color(defval = color.red ,inline = "14", group = GRP3)
+
+
+var Settings settings =
+ Settings.new(
+     startPoint, endPoint,
+     swCalcSimetry,
+     text_node_size,
+     c1,c2,c3,c4,
+     c5,c6,c7,c8,
+     true
+ )
+
+// @variable A `NDS` object created using the `settings`.
+var NDS Node = newInstance(settings)
+
+// Update the `NDS` on every bar.
+Node.update()
+//#endregion
